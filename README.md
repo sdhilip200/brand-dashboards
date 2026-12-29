@@ -38,8 +38,9 @@ git clone https://github.com/OWNER/brand-dashboards.git
 cp -r brand-dashboards/skill/brand-dashboards ~/.claude/skills/
 ```
 
-**Claude app:** zip the `skill/brand-dashboards` folder and upload it as a custom skill. Custom skills need a paid plan with
-code execution turned on.
+**Claude app:** zip the `skill/brand-dashboards` folder and upload it as a custom skill. Code execution must be turned
+on, and on Team and Enterprise plans an admin may need to allow it. See
+[Claude's help page](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 **ChatGPT:** upload the same ZIP under Skills. This depends on your plan and your admin's settings.
 
