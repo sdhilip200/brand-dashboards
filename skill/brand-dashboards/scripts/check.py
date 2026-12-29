@@ -21,8 +21,12 @@ USD UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG""".split())
 UNSAFE_SVG = re.compile(r"<\s*script|\son\w+\s*=|javascript:|<\s*foreignObject|<!ENTITY|@import|"
                         r"(?:href|src)\s*=\s*[\"']?\s*(?!#|data:image/|[\"'])\S|url\(\s*[\"']?(?!#|data:image/)", re.I)
 # Matched after removing spaces and control characters and turning \\ into /, as browsers do with addresses.
-UNSAFE_OPTION = re.compile(r"function\(|=>|javascript:|data:|https?:|//|<[a-z/!?]|image:", re.I)
+UNSAFE_OPTION = re.compile(r"function\(|=>|javascript:|data:|https?:|//|<(?![\d=])|image:", re.I)
 LINK_KEYS = {"link", "sublink"}
+# Anything else is refused: baseOption, media, options and timeline skip the page's safe tooltip, and toolbox writes HTML.
+OPTION_KEYS = {"series", "xAxis", "yAxis", "grid", "legend", "title", "tooltip", "axisPointer", "dataset", "visualMap",
+               "dataZoom", "polar", "radiusAxis", "angleAxis", "radar", "singleAxis", "parallel", "parallelAxis",
+               "calendar", "graphic", "textStyle", "animation", "animationDuration", "animationEasing"}
 SIGNATURES = {".png": (b"\x89PNG\r\n\x1a\n",), ".woff2": (b"wOF2",), ".woff": (b"wOFF",),
               ".ttf": (b"\x00\x01\x00\x00", b"true"), ".otf": (b"OTTO",)}
 CURRENCY_NAME = re.compile(r"(iso_?)?(currency|curr|cur|ccy)(_?code)?", re.I)
@@ -389,8 +393,7 @@ def _check_option(option, where):
         return [f"{where}: 'option' needs a 'series'."]
     errors = [f"{where}: series type '{s.get('type')}' is not available. Use one of {', '.join(sorted(SERIES))}."
               for s in series if not isinstance(s.get("type"), str) or s["type"] not in SERIES]
-    if not errors and "geo" in option:
-        errors.append(f"{where}: maps are not available.")
+    errors += [f"{where}: '{key}' is not available in 'option'." for key in option if key not in OPTION_KEYS]
     flat = any(s.get("type") in SERIES_ON_AXES and s.get("coordinateSystem", "cartesian2d") == "cartesian2d" for s in series
                ) if not errors else False
     if flat and not ("xAxis" in option and "yAxis" in option):

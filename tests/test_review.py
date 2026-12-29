@@ -216,3 +216,22 @@ def test_font_as_plain_text_gets_a_message(tmp_path, brand):
     (tmp_path / "f.woff2").write_bytes(b"wOF2")
     done = setup(tmp_path, brand, "--font", tmp_path / "f.woff2")
     assert done.returncode == 1 and "font" in done.stderr and "Traceback" not in done.stderr
+
+
+# ---------- custom chart safety ----------
+PIE = {"series": [{"type": "pie", "data": [{"name": "img src=x", "value": 1}]}]}
+
+
+@pytest.mark.parametrize("extra", [
+    {"baseOption": {"tooltip": {"renderMode": "html"}}}, {"media": []}, {"options": []}, {"timeline": {}},
+    {"toolbox": {"feature": {"dataView": {"title": "Data"}}}}, {"somethingNew": {}},
+    {"tooltip": {"formatter": "<{b}>"}}, {"tooltip": {"formatter": "< {b}"}}, {"title": {"text": "a <"}}])
+def test_custom_chart_cannot_get_around_the_safe_tooltip(loose, rows, extra):
+    loose["sections"][0]["blocks"].append({"type": "custom", "title": "Mine", "option": {**PIE, **extra}})
+    assert "Mine" in errors(loose, rows)
+
+
+def test_ordinary_custom_settings_still_work(loose, rows):
+    loose["sections"][0]["blocks"].append({"type": "custom", "title": "Mine", "option": {
+        **PIE, "tooltip": {"formatter": "{b}: {c}"}, "legend": {"bottom": 0}, "title": {"text": "Orders < 5 days, <= 3 items"}}})
+    assert errors(loose, rows) == ""

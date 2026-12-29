@@ -90,8 +90,8 @@ Charts by the period column show every period in the data, with one exception: `
 month next to the matching previous month. That is the year-on-year view. Leave months out of `data.json` if they should not
 appear on trend lines, but keep them in order without gaps.
 
-`custom` takes an Apache ECharts option as plain JSON, without functions, HTML, links or colours. Maps and word clouds are
-not available. Brand colours and fonts are added for you. It does not react to filters, so prefer the other types.
+`custom` takes an Apache ECharts option as plain JSON, without functions, HTML, links or colours. Maps, word clouds,
+`toolbox`, `timeline`, `media` and `baseOption` are not available. Brand colours and fonts are added for you. It does not react to filters, so prefer the other types.
 
 ## Suggestions worth making
 
