@@ -18,6 +18,13 @@ from build import SKILL, build, load, stop
 from check import check_brand
 
 PLACEHOLDER = "Your brand"
+KEYS = ("company", "slug", "logo", "accent", "accent2", "font", "locale", "currency", "theme")
+# Only these go into a ZIP, so data or dashboards left in the folder never do.
+FILES = ("LICENSE", "references/build.md", "references/setup.md", "references/sources.md",
+         "scripts/build.py", "scripts/check.py", "scripts/colors.py", "scripts/make_brand.py",
+         "template/app.js", "template/metrics.js", "template/page.html", "template/sample.json", "template/style.css",
+         "template/vendor/ECHARTS-LICENSE", "template/vendor/ECHARTS-NOTICE", "template/vendor/README.md",
+         "template/vendor/echarts.min.js")
 DESCRIPTION = (
     "Builds dashboards in the {company} template: the same logo, colours, header, KPI cards, filters, charts and tables "
     "every time, from BigQuery, Snowflake, any other database, or CSV and Excel files. Always use this skill when someone "
@@ -49,7 +56,11 @@ def main(argv=None):
     given = load(args.brand_json)
     if not isinstance(given, dict):
         stop(args.brand_json, ["It must be a JSON object."])
-    brand.update(given)
+    if given.get("company", brand["company"]) != brand["company"]:
+        brand.pop("slug", None)
+    brand.update({k: v for k, v in given.items() if k in KEYS})
+    if args.slug:
+        brand["slug"] = args.slug
 
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp) / "brand"
@@ -63,12 +74,12 @@ def main(argv=None):
             shutil.copyfile(source, folder / target)
             if name == "logo":
                 brand["logo"] = target
-            else:
-                brand["font"] = {**(brand.get("font") or {}), "file": target}
+            elif isinstance(brand.get("font"), dict):
+                brand["font"] = {**brand["font"], "file": target}
         errors = check_brand(brand, folder)
         if errors:
             stop(args.brand_json, errors)
-        slug = make_slug(brand["company"], args.slug)
+        slug = make_slug(brand["company"], str(brand.get("slug") or ""))
         keep = {"brand.json", brand.get("logo"), brand["font"].get("file")}
         for path in folder.iterdir():
             if path.name not in keep:
@@ -80,15 +91,12 @@ def main(argv=None):
         sample = load(SKILL / "template" / "sample.json")
         (out / "sample.html").write_text(build(sample["spec"], sample["rows"], brand, folder), encoding="utf-8")
 
-        body = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
         description = json.dumps(DESCRIPTION.format(company=brand["company"]), ensure_ascii=False)
         with zipfile.ZipFile(out / f"{slug}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr(f"{slug}/SKILL.md", f"---\nname: {slug}\ndescription: {description}\n---{body}")
-            for path in sorted(SKILL.rglob("*")):
-                inside = path.relative_to(SKILL)
-                hidden = any(part.startswith(".") or part == "__pycache__" for part in inside.parts)
-                if path.is_file() and not hidden and inside.parts[0] != "brand" and inside.name != "SKILL.md":
-                    archive.write(path, f"{slug}/{inside.as_posix()}")
+            archive.writestr(f"{slug}/SKILL.md", f"---\nname: {slug}\ndescription: {description}\n---\n{body}")
+            for name in FILES:
+                archive.write(SKILL / name, f"{slug}/{name}")
             for path in sorted(folder.iterdir()):
                 archive.write(path, f"{slug}/brand/{path.name}")
     print(f"Look at this first: {out / 'sample.html'}")

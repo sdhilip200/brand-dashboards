@@ -3,7 +3,7 @@ const Metrics = (() => {
   const isNumber = v => typeof v === "number" && Number.isFinite(v);
 
   const applyFilters = (rows, selected) =>
-    rows.filter(row => Object.entries(selected).every(([field, wanted]) => row[field] === wanted));
+    rows.filter(row => Object.entries(selected).every(([field, wanted]) => [].concat(wanted).includes(row[field] ?? null)));
 
   function add(rows, field) {
     const found = rows.map(r => r[field]).filter(isNumber);
@@ -30,7 +30,7 @@ const Metrics = (() => {
     const direction = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
     const good = metric.good || "neutral";
     const tone = direction === "flat" || good === "neutral" ? "neutral" : direction === good ? "good" : "bad";
-    return { text, direction, tone };
+    return { text, direction, tone, amount: rounded || 0 };
   }
 
   /* Lakh and crore suit rupees and taka, not dollars or euros shown to the same reader. */
@@ -53,15 +53,16 @@ const Metrics = (() => {
 
   /* Dates and numbers in order; anything else (such as Jan, Feb) as it comes in the data. */
   function groups(rows, field) {
-    const found = [...new Set(rows.map(r => r[field] ?? null))];
-    if (found.every(isNumber)) return found.sort((a, b) => a - b);
-    if (found.every(v => /^\d{4}(-|$)/.test(v))) return found.sort();
-    return found;
+    const all = [...new Set(rows.map(r => r[field] ?? null))];
+    const found = all.filter(v => v !== null);
+    if (found.every(isNumber)) found.sort((a, b) => a - b);
+    else if (found.every(v => /^\d{4}(-|$)/.test(v))) found.sort();
+    return all.length > found.length ? [...found, null] : found;
   }
 
   function periods(spec, selected) {
     if (!spec.period) return null;
-    const { field, current, previous = [] } = spec.period;
+    const { field, current } = spec.period, previous = spec.period.previous || [];
     if (!(field in selected)) return { current, previous };
     const match = previous[current.indexOf(selected[field])];
     return { current: [selected[field]], previous: match === undefined ? [] : [match] };

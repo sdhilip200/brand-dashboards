@@ -12,7 +12,8 @@ key or connection string, and never write one into a file. If there is no connec
 - **Ratios:** return the two parts, such as `profit` and `revenue`. Never return an average or a percentage to be combined.
 - **Unique counts,** such as customers, cannot be added up across months or regions. Query the exact number and use a
   `fixed` metric.
-- **Currencies:** keep a `currency` column. Never add different currencies or convert them unless the user gives the rate.
+- **Currencies:** keep the currency column if there is one. Never add different currencies or convert them unless the user
+  gives the rate. If the data names no currency, use the brand's and say that you assumed it.
 - **Personal details:** leave out names, emails, phone numbers and ID numbers unless the user says they are needed.
 - **Control totals:** use a second, simpler query on the source table, without the joins used for the chart data. If both
   numbers come from the same query, nothing has been checked.

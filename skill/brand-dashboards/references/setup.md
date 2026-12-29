@@ -31,13 +31,17 @@ When changing an existing brand, include only what changes.
 ## 3. Build the sample and the ZIP
 
 ```bash
-python scripts/make_brand.py --brand-json brand.json --logo logo.svg --out out
+python <this skill's folder>/scripts/make_brand.py --brand-json brand.json --logo logo.svg --out out
 ```
+
+Run it from the user's working folder, not from the skill's folder.
 
 Leave out `--logo` or `--font` if there is none. If the name cannot be used as a skill name, add `--slug short-name`.
 
-The script works out the other shades. A very pale or dark brand colour is adjusted on charts and buttons so it can be
-read; the line under the logo keeps the exact colour. Tell the user if that happens.
+The name is remembered for later changes.
+
+The script works out the other shades. A second colour that looks too much like the first is left out of charts. A very pale or dark brand colour is adjusted on charts and buttons so it can be
+read; the line under the header keeps the exact colour. Tell the user if that happens.
 
 ## 4. Show `out/sample.html` and wait for a yes
 

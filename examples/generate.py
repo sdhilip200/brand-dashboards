@@ -49,7 +49,7 @@ def sales(rng):
                 {"type": "compare", "title": "Revenue and plan by product", "metrics": ["revenue", "plan"], "by": "product"},
                 {"type": "stacked", "title": "Product mix by month", "metric": "revenue", "by": "month", "split": "product"},
                 {"type": "line", "title": "Gross margin by month", "metric": "margin", "by": "month"},
-                {"type": "table", "title": "Region and product detail", "by": ["region", "product"], "metrics": ["revenue", "profit", "margin"]}]}]}
+                {"type": "table", "title": "Region and product detail", "by": ["region", "product"], "metrics": ["revenue", "profit", "margin"], "change": True}]}]}
     return spec, rows
 
 
@@ -121,6 +121,8 @@ def main():
         spec, rows = make(random.Random(2026))
         current = [r for r in rows if r["month"] in spec["period"]["current"]]
         spec["controls"] = {k: total(m, current) for k, m in spec["metrics"].items() if m["type"] != "fixed"}
+        before = [r for r in rows if r["month"] in spec["period"]["previous"]]
+        spec["controls_previous"] = {k: total(m, before) for k, m in spec["metrics"].items() if m["type"] != "fixed"}
         errors, advice = check_spec(spec, rows)
         assert not errors and not advice, (errors, advice)
         (HERE / "data" / f"{name}.spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")

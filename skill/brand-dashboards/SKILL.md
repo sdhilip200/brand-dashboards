@@ -29,19 +29,24 @@ Look at `brand/brand.json`.
    - Which filters and charts?
 
    Skip anything they already told you. If they said "just build it", use your suggestions and say what you chose.
-3. **Query summarised data,** not raw rows. Then get each KPI's total with a separate query, for `controls`.
-4. **Write `spec.json` and `data.json`** as described in `references/build.md`.
+3. **Query summarised data,** not raw rows. Then get each KPI's total separately, for the current and the previous period.
+   For a CSV or Excel file, add up the original file with a separate few lines of code.
+4. **Write `spec.json` and `data.json`** as described in `references/build.md`. Keep them, and the dashboard, in the user's
+   working folder. Never save anything inside this skill's folder.
 5. **Build:**
 
    ```bash
-   python scripts/build.py --spec spec.json --data data.json --out dashboard.html
+   python <this skill's folder>/scripts/build.py --spec spec.json --data data.json --out dashboard.html
    ```
 
-   Run it from this skill's folder, or use full paths. It needs Python 3.9 or later and nothing else.
+   Run it from the working folder. It needs Python 3.9 or later and nothing else.
 6. **If it says "Not built",** fix the cause. If totals do not match, the query is usually wrong: look for duplicated rows
    from a join, a different date range or a missing filter. Never change a control total to make it pass.
-7. **Give the user the HTML file** and, briefly: how each KPI is defined, which totals were checked against the source,
-   which were not, and anything you assumed.
+7. **Look at the page** if you can open a browser or take a screenshot. Check the title, the periods, the currency symbol
+   and any blank chart. If you cannot look, say so.
+8. **Give the user the HTML file** and, briefly: how each KPI is defined, which totals were checked against the source,
+   which were not, and anything you assumed. If the data itself looks wrong, such as a plan identical to last year's, say so
+   here and in a `note` on the page, because the page gets shared without your message.
 
 ## Best practice is advice
 

@@ -34,7 +34,15 @@
   }
   const span = list => list.length > 1 ? `${label(list[0])} – ${label(list[list.length - 1])}` : label(list[0]);
   const show = (number, metric, compact) => M.format(number, metric, brand, compact);
-  const metricOf = key => spec.metrics[key];
+  const moneyField = spec.currency_field;
+  /* The symbol follows the data: the metric's own rows first, then the currency filter. */
+  function metricOf(key) {
+    const metric = spec.metrics[key];
+    if (metric.format !== "currency" || metric.currency || metric.type === "fixed" || !moneyField) return metric;
+    const own = metric.where ? M.applyFilters(rows, metric.where) : rows;
+    const found = M.groups(moneyField in selected ? M.applyFilters(own, { [moneyField]: selected[moneyField] }) : own, moneyField);
+    return found.length === 1 && /^[A-Z]{3}$/.test(found[0]) ? { ...metric, currency: found[0] } : metric;
+  }
   const namesOf = block => block.metrics || [block.metric];
 
   /* ---------- rows for the current choices ---------- */
@@ -70,11 +78,11 @@
   function kpis(block) {
     const box = el("div", { class: "kpis full" });
     /* Even rows, so no card is left on its own. */
-    const count = block.metrics.length;
+    const count = namesOf(block).length;
     box.style.setProperty("--columns", count <= 5 ? count : [4, 3, 5].find(n => count % n === 0) || 4);
     redraws.push(() => {
       const v = view();
-      box.replaceChildren(...block.metrics.map(key => {
+      box.replaceChildren(...namesOf(block).map(key => {
         const metric = metricOf(key);
         const fixed = metric.type === "fixed";
         const now = M.value(metric, v.current);
@@ -126,7 +134,7 @@
       const rest = M.groups(rows, block.split).length > parts.length;
       const cell = (k, test) => M.value(metric, over(data, by, k).filter(r => test(r[block.split] ?? null)));
       const sets = parts.map(p => ({ name: label(p), metric, values: keys.map(k => cell(k, x => x === p)) }));
-      if (rest) sets.push({ name: "Other", metric, quiet: true, values: keys.map(k => cell(k, x => !parts.includes(x))) });
+      if (rest) sets.push({ name: parts.includes("Other") ? "All others" : "Other", metric, quiet: true, values: keys.map(k => cell(k, x => !parts.includes(x))) });
       return { scope, keys, metric, sets };
     }
     if (block.type === "bar" && !overTime) {
@@ -163,7 +171,7 @@
     const tag = { color: text, fontFamily: font, fontSize: 12, formatter: p => show(p.value, s.metric, true) };
     return {
       animation: !still, animationDuration: 500, animationDurationUpdate: 250, textStyle: { fontFamily: font },
-      grid: { left: 4, right: flat ? 64 : block.type === "line" ? 56 : 12, top: many ? 40 : 20, bottom: 4, containLabel: true },
+      grid: { left: 4, right: flat ? 64 : block.type === "line" ? 76 : 12, top: many ? 40 : 20, bottom: 4, containLabel: true },
       legend: { show: many, type: "scroll", top: 0, left: 0, itemWidth: 12, itemHeight: 8, icon: "roundRect", textStyle: { color: text, fontFamily: font, fontSize: 12 }, pageTextStyle: { color: muted }, pageIconColor: text },
       tooltip: {
         trigger: "axis", renderMode: "richText", confine: true, axisPointer: { type: block.type === "line" ? "line" : "shadow", lineStyle: { color: muted }, shadowStyle: { color: "rgba(128,128,128,.12)" } },
@@ -217,6 +225,13 @@
     const card = el("figure", { class: `card ${block.width === "full" ? "full" : ""}` }, el("h3", {}, block.title), scope, plot, empty,
       isCustom ? null : el("details", {}, el("summary", {}, "Show data"), more));
     let instance;
+    const fail = problem => {
+      console.error(block.title, problem);
+      if (instance) { instance.dispose(); instance = null; }
+      plot.hidden = true;
+      empty.hidden = false;
+      empty.textContent = "This chart could not be drawn. Check its settings.";
+    };
     const draw = () => {
       if (isCustom) {
         scope.textContent = [block.note, Object.keys(selected).length ? "Not filtered" : null].filter(Boolean).join(" · ");
@@ -241,7 +256,7 @@
       instance.resize();
       instance.setOption(look(block, s, labels), true);
     };
-    redraws.push(draw);
+    redraws.push(() => { try { draw(); } catch (problem) { fail(problem); } });
     charts.push(() => instance && !plot.hidden && instance.resize());
     new ResizeObserver(() => instance && !plot.hidden && instance.resize()).observe(card);
     return card;
@@ -264,14 +279,27 @@
     const draw = () => {
       const v = view();
       const data = block.by.includes(periodField) ? v.p && periodField in selected ? v.current : v.all : v.current;
-      const found = new Map();
-      for (const row of data) {
-        const key = JSON.stringify(block.by.map(f => row[f] ?? null));
-        found.has(key) ? found.get(key).push(row) : found.set(key, [row]);
-      }
-      let lines = [...found].map(([key, own]) => ({ keys: JSON.parse(key), values: names.map(n => M.value(metricOf(n), own)) }));
+      const group = list => {
+        const found = new Map();
+        for (const row of list) {
+          const key = JSON.stringify(block.by.map(f => row[f] ?? null));
+          found.has(key) ? found.get(key).push(row) : found.set(key, [row]);
+        }
+        return found;
+      };
+      const before = block.change ? group(v.previous) : new Map();
+      /* One cell per metric, plus one for its change if asked for: {sort, text, tone} */
+      const cells = (own, old) => names.flatMap(n => {
+        const metric = metricOf(n), now = M.value(metric, own);
+        const cell = { sort: now, text: show(now, metric) };
+        if (!block.change) return [cell];
+        const c = M.change(now, M.value(metric, old || []), metric, brand.locale);
+        return [cell, c ? { sort: c.amount, text: { up: "▲ ", down: "▼ ", flat: "" }[c.direction] + c.text, tone: c.tone } : { sort: null, text: "–" }];
+      });
+      const draws = list => list.map(c => el("td", { class: `number ${c.tone || ""}` }, c.text));
+      const lines = [...group(data)].map(([key, own]) => ({ keys: JSON.parse(key), values: cells(own, before.get(key)) }));
       if (sort) {
-        const at = l => sort.column < block.by.length ? l.keys[sort.column] : l.values[sort.column - block.by.length];
+        const at = l => sort.column < block.by.length ? l.keys[sort.column] : l.values[sort.column - block.by.length].sort;
         lines.sort((a, b) => {
           const x = at(a), y = at(b);
           if (x === null || y === null) return (x === null) - (y === null);
@@ -281,7 +309,7 @@
       scope.textContent = [v.p && !block.by.includes(periodField) ? spec.period.current_label && !(periodField in selected) ? spec.period.current_label : span(v.p.current) : null, block.note,
         lines.length > LIMIT ? `First ${LIMIT} of ${lines.length} rows` : null].filter(Boolean).join(" · ");
       if (!lines.length) { box.replaceChildren(el("p", { class: "empty" }, EMPTY)); return; }
-      const titles = block.by.map(heading).concat(names.map(n => metricOf(n).label));
+      const titles = block.by.map(heading).concat(names.flatMap(n => block.change ? [metricOf(n).label, "Change"] : [metricOf(n).label]));
       const head = titles.map((title, i) => {
         const active = sort && sort.column === i;
         const button = el("button", {
@@ -295,8 +323,8 @@
         return el("th", { scope: "col", class: i >= block.by.length ? "number" : "", "aria-sort": active ? sort.way > 0 ? "ascending" : "descending" : null }, button);
       });
       box.replaceChildren(el("table", { class: "detail" }, el("thead", {}, el("tr", {}, ...head)),
-        el("tbody", {}, ...lines.slice(0, LIMIT).map(l => el("tr", {}, ...l.keys.map(k => el("td", {}, label(k))), ...l.values.map((x, i) => el("td", { class: "number" }, show(x, metricOf(names[i]))))))),
-        lines.length > 1 ? el("tfoot", {}, el("tr", {}, el("td", { colspan: block.by.length }, "Total"), ...names.map(n => el("td", { class: "number" }, show(M.value(metricOf(n), data), metricOf(n)))))) : null));
+        el("tbody", {}, ...lines.slice(0, LIMIT).map(l => el("tr", {}, ...l.keys.map(k => el("td", {}, label(k))), ...draws(l.values)))),
+        lines.length > 1 ? el("tfoot", {}, el("tr", {}, el("td", { colspan: block.by.length }, "Total"), ...draws(cells(data, v.previous)))) : null));
       if (focus !== null) { box.querySelectorAll("th button")[focus].focus(); focus = null; }
     };
     redraws.push(draw);
@@ -304,7 +332,11 @@
   }
 
   /* ---------- page ---------- */
-  const redraw = () => redraws.forEach(draw => draw());
+  const redraw = () => {
+    const chosen = filters.filter(f => f.field in selected).map(f => `${f.label || heading(f.field)}: ${label(selected[f.field])}`);
+    $("active").textContent = chosen.length ? `Filtered by ${chosen.join(", ")}` : "";
+    redraws.forEach(draw => draw());
+  };
 
   function buildFilters() {
     if (!filters.length) return;

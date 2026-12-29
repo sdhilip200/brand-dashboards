@@ -19,6 +19,8 @@ h1,h2,h3,p,dl,dd,figure{margin:0}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-top:24px}
 h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
 .subtitle{color:var(--muted);margin-top:4px;max-width:70ch}
+.head>div{min-width:0}
+.active{display:none;margin-top:12px;font-weight:600}
 .origin{display:grid;grid-template-columns:auto auto;gap:0 8px;font-size:13px;color:var(--muted)}
 .origin dd{color:var(--text);overflow-wrap:anywhere}
 .sample{margin-top:16px;padding:8px 12px;border:1px solid var(--warn);border-radius:6px;color:var(--warn);font-size:13px;font-weight:600}
@@ -37,12 +39,13 @@ h2{font-size:18px;line-height:1.3;font-weight:650}
 .full{grid-column:1/-1}
 .card,.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
 .card{padding:16px}
+h2,h3,.note,.subtitle,footer dt,footer dd{overflow-wrap:anywhere}
 h3{font-size:15px;line-height:1.35;font-weight:600}
 .scope{font-size:13px;color:var(--muted)}
 
 .kpis{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:16px}
 .kpi{padding:14px 16px;display:flex;flex-direction:column}
-.kpi-label{font-size:13px;color:var(--muted)}
+.kpi-label{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .kpi-value{font-size:28px;line-height:1.25;font-weight:650;letter-spacing:-.01em;overflow-wrap:anywhere}
 .kpi-change{font-size:13px;color:var(--muted);min-height:20px}
 .kpi-change b{font-weight:600}
@@ -64,7 +67,7 @@ tbody tr:hover{background:var(--page)}
 tfoot td{font-weight:650;border-bottom:0;border-top:2px solid var(--line)}
 
 footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-footer dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin-bottom:12px}
+footer dl{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 16px;margin-bottom:12px}
 footer dt{color:var(--text);font-weight:600}
 
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
@@ -85,6 +88,7 @@ footer dt{color:var(--text);font-weight:600}
 }
 @media print{
   .theme,.filters,details{display:none!important}
+  .active{display:block}
   .page{max-width:none;padding:0}
   .card,.kpi{break-inside:avoid}
   .scroll{max-height:none;overflow:visible}
@@ -100,13 +104,14 @@ footer dt{color:var(--text);font-weight:600}
       <dl id="origin" class="origin"></dl>
     </div>
     <p id="sample" class="sample" hidden></p>
+    <p id="active" class="active"></p>
     <form id="filters" class="filters" aria-label="Filters" hidden></form>
   </header>
   <main id="main"></main>
   <footer id="footer"></footer>
   <noscript>This dashboard needs JavaScript to show its charts.</noscript>
 </div>
-<script id="data" type="application/json">{"spec":{"title":"Subscriptions","subtitle":"Recurring revenue and churn in November 2026, against October.","as_of":"2026-11-30","source":"Snowflake FINANCE.SUBSCRIPTIONS","sample_data":true,"period":{"field":"month","current":["2026-11"],"previous":["2026-10"]},"filters":[{"field":"plan","label":"Plan"}],"metrics":{"mrr":{"label":"Monthly recurring revenue","type":"sum","field":"mrr","format":"currency","currency":"EUR","good":"up","definition":"Active subscribers x plan price"},"subs":{"label":"Subscribers","type":"sum","field":"subscribers","format":"number","good":"up","definition":"Active at the start of the month"},"churn":{"label":"Churn","type":"ratio","num":"lost","den":"subscribers","format":"percent","good":"down","definition":"Cancelled in the month / subscribers at the start"},"joined":{"label":"New subscribers","type":"sum","field":"joined","format":"number","good":"up","definition":"First payment in the month"},"arpu":{"label":"Revenue per subscriber","type":"ratio","num":"mrr","den":"subscribers","format":"currency","currency":"EUR","good":"up","definition":"Recurring revenue / subscribers"},"nps":{"label":"Customer score","type":"fixed","value":46,"previous":43,"format":"number","good":"up","definition":"Net promoter score from the monthly survey"}},"sections":[{"blocks":[{"type":"kpis","metrics":["mrr","subs","churn","joined","arpu","nps"]},{"type":"line","title":"Recurring revenue by plan","metric":"mrr","by":"month","split":"plan","width":"full"},{"type":"line","title":"Churn by month","metric":"churn","by":"month"},{"type":"bar","title":"Subscribers by plan","metric":"subs","by":"plan"},{"type":"table","title":"Plan detail","by":["plan"],"metrics":["mrr","subs","churn","joined"]}]}],"controls":{"mrr":167471,"subs":2349,"churn":0.038739889314601955,"joined":162,"arpu":71.29459344401873}},"rows":[{"month":"2025-01","plan":"Starter","subscribers":900,"lost":17,"joined":44,"mrr":26100},{"month":"2025-01","plan":"Team","subscribers":420,"lost":13,"joined":26,"mrr":41580},{"month":"2025-01","plan":"Business","subscribers":95,"lost":3,"joined":6,"mrr":33155},{"month":"2025-02","plan":"Starter","subscribers":927,"lost":38,"joined":66,"mrr":26883},{"month":"2025-02","plan":"Team","subscribers":433,"lost":8,"joined":21,"mrr":42867},{"month":"2025-02","plan":"Business","subscribers":98,"lost":2,"joined":5,"mrr":34202},{"month":"2025-03","plan":"Starter","subscribers":954,"lost":32,"joined":61,"mrr":27666},{"month":"2025-03","plan":"Team","subscribers":445,"lost":14,"joined":27,"mrr":44055},{"month":"2025-03","plan":"Business","subscribers":101,"lost":4,"joined":7,"mrr":35249},{"month":"2025-04","plan":"Starter","subscribers":981,"lost":31,"joined":60,"mrr":28449},{"month":"2025-04","plan":"Team","subscribers":458,"lost":17,"joined":31,"mrr":45342},{"month":"2025-04","plan":"Business","subscribers":104,"lost":4,"joined":7,"mrr":36296},{"month":"2025-05","plan":"Starter","subscribers":1008,"lost":38,"joined":68,"mrr":29232},{"month":"2025-05","plan":"Team","subscribers":470,"lost":15,"joined":29,"mrr":46530},{"month":"2025-05","plan":"Business","subscribers":106,"lost":2,"joined":5,"mrr":36994},{"month":"2025-06","plan":"Starter","subscribers":1035,"lost":35,"joined":66,"mrr":30015},{"month":"2025-06","plan":"Team","subscribers":483,"lost":9,"joined":23,"mrr":47817},{"month":"2025-06","plan":"Business","subscribers":109,"lost":4,"joined":7,"mrr":38041},{"month":"2025-07","plan":"Starter","subscribers":1062,"lost":30,"joined":62,"mrr":30798},{"month":"2025-07","plan":"Team","subscribers":496,"lost":20,"joined":35,"mrr":49104},{"month":"2025-07","plan":"Business","subscribers":112,"lost":4,"joined":7,"mrr":39088},{"month":"2025-08","plan":"Starter","subscribers":1089,"lost":39,"joined":72,"mrr":31581},{"month":"2025-08","plan":"Team","subscribers":508,"lost":11,"joined":26,"mrr":50292},{"month":"2025-08","plan":"Business","subscribers":115,"lost":3,"joined":6,"mrr":40135},{"month":"2025-09","plan":"Starter","subscribers":1116,"lost":50,"joined":83,"mrr":32364},{"month":"2025-09","plan":"Team","subscribers":521,"lost":22,"joined":38,"mrr":51579},{"month":"2025-09","plan":"Business","subscribers":118,"lost":5,"joined":9,"mrr":41182},{"month":"2025-10","plan":"Starter","subscribers":1143,"lost":51,"joined":85,"mrr":33147},{"month":"2025-10","plan":"Team","subscribers":533,"lost":16,"joined":32,"mrr":52767},{"month":"2025-10","plan":"Business","subscribers":121,"lost":2,"joined":6,"mrr":42229},{"month":"2025-11","plan":"Starter","subscribers":1170,"lost":29,"joined":64,"mrr":33930},{"month":"2025-11","plan":"Team","subscribers":546,"lost":17,"joined":33,"mrr":54054},{"month":"2025-11","plan":"Business","subscribers":124,"lost":3,"joined":7,"mrr":43276},{"month":"2025-12","plan":"Starter","subscribers":1197,"lost":34,"joined":70,"mrr":34713},{"month":"2025-12","plan":"Team","subscribers":559,"lost":23,"joined":40,"mrr":55341},{"month":"2025-12","plan":"Business","subscribers":126,"lost":5,"joined":9,"mrr":43974},{"month":"2026-01","plan":"Starter","subscribers":1224,"lost":40,"joined":77,"mrr":35496},{"month":"2026-01","plan":"Team","subscribers":571,"lost":9,"joined":26,"mrr":56529},{"month":"2026-01","plan":"Business","subscribers":129,"lost":5,"joined":9,"mrr":45021},{"month":"2026-02","plan":"Starter","subscribers":1251,"lost":32,"joined":70,"mrr":36279},{"month":"2026-02","plan":"Team","subscribers":584,"lost":16,"joined":34,"mrr":57816},{"month":"2026-02","plan":"Business","subscribers":132,"lost":4,"joined":8,"mrr":46068},{"month":"2026-03","plan":"Starter","subscribers":1278,"lost":42,"joined":80,"mrr":37062},{"month":"2026-03","plan":"Team","subscribers":596,"lost":18,"joined":36,"mrr":59004},{"month":"2026-03","plan":"Business","subscribers":135,"lost":2,"joined":6,"mrr":47115},{"month":"2026-04","plan":"Starter","subscribers":1305,"lost":39,"joined":78,"mrr":37845},{"month":"2026-04","plan":"Team","subscribers":609,"lost":23,"joined":41,"mrr":60291},{"month":"2026-04","plan":"Business","subscribers":138,"lost":5,"joined":9,"mrr":48162},{"month":"2026-05","plan":"Starter","subscribers":1332,"lost":40,"joined":80,"mrr":38628},{"month":"2026-05","plan":"Team","subscribers":622,"lost":26,"joined":45,"mrr":61578},{"month":"2026-05","plan":"Business","subscribers":141,"lost":3,"joined":7,"mrr":49209},{"month":"2026-06","plan":"Starter","subscribers":1359,"lost":38,"joined":79,"mrr":39411},{"month":"2026-06","plan":"Team","subscribers":634,"lost":27,"joined":46,"mrr":62766},{"month":"2026-06","plan":"Business","subscribers":143,"lost":4,"joined":8,"mrr":49907},{"month":"2026-07","plan":"Starter","subscribers":1386,"lost":42,"joined":84,"mrr":40194},{"month":"2026-07","plan":"Team","subscribers":647,"lost":10,"joined":29,"mrr":64053},{"month":"2026-07","plan":"Business","subscribers":146,"lost":3,"joined":7,"mrr":50954},{"month":"2026-08","plan":"Starter","subscribers":1413,"lost":27,"joined":69,"mrr":40977},{"month":"2026-08","plan":"Team","subscribers":659,"lost":11,"joined":31,"mrr":65241},{"month":"2026-08","plan":"Business","subscribers":149,"lost":5,"joined":9,"mrr":52001},{"month":"2026-09","plan":"Starter","subscribers":1440,"lost":60,"joined":103,"mrr":41760},{"month":"2026-09","plan":"Team","subscribers":672,"lost":12,"joined":32,"mrr":66528},{"month":"2026-09","plan":"Business","subscribers":152,"lost":5,"joined":10,"mrr":53048},{"month":"2026-10","plan":"Starter","subscribers":1467,"lost":43,"joined":87,"mrr":42543},{"month":"2026-10","plan":"Team","subscribers":685,"lost":20,"joined":41,"mrr":67815},{"month":"2026-10","plan":"Business","subscribers":155,"lost":3,"joined":8,"mrr":54095},{"month":"2026-11","plan":"Starter","subscribers":1494,"lost":62,"joined":107,"mrr":43326},{"month":"2026-11","plan":"Team","subscribers":697,"lost":24,"joined":45,"mrr":69003},{"month":"2026-11","plan":"Business","subscribers":158,"lost":5,"joined":10,"mrr":55142}],"brand":{"company":"Harbour Foods","locale":"en-US","currency":"USD","theme":"auto"}}</script>
+<script id="data" type="application/json">{"spec":{"title":"Subscriptions","subtitle":"Recurring revenue and churn in November 2026, against October.","as_of":"2026-11-30","source":"Snowflake FINANCE.SUBSCRIPTIONS","sample_data":true,"period":{"field":"month","current":["2026-11"],"previous":["2026-10"]},"filters":[{"field":"plan","label":"Plan"}],"metrics":{"mrr":{"label":"Monthly recurring revenue","type":"sum","field":"mrr","format":"currency","currency":"EUR","good":"up","definition":"Active subscribers x plan price"},"subs":{"label":"Subscribers","type":"sum","field":"subscribers","format":"number","good":"up","definition":"Active at the start of the month"},"churn":{"label":"Churn","type":"ratio","num":"lost","den":"subscribers","format":"percent","good":"down","definition":"Cancelled in the month / subscribers at the start"},"joined":{"label":"New subscribers","type":"sum","field":"joined","format":"number","good":"up","definition":"First payment in the month"},"arpu":{"label":"Revenue per subscriber","type":"ratio","num":"mrr","den":"subscribers","format":"currency","currency":"EUR","good":"up","definition":"Recurring revenue / subscribers"},"nps":{"label":"Customer score","type":"fixed","value":46,"previous":43,"format":"number","good":"up","definition":"Net promoter score from the monthly survey"}},"sections":[{"blocks":[{"type":"kpis","metrics":["mrr","subs","churn","joined","arpu","nps"]},{"type":"line","title":"Recurring revenue by plan","metric":"mrr","by":"month","split":"plan","width":"full"},{"type":"line","title":"Churn by month","metric":"churn","by":"month"},{"type":"bar","title":"Subscribers by plan","metric":"subs","by":"plan"},{"type":"table","title":"Plan detail","by":["plan"],"metrics":["mrr","subs","churn","joined"]}]}],"controls":{"mrr":167471,"subs":2349,"churn":0.038739889314601955,"joined":162,"arpu":71.29459344401873},"controls_previous":{"mrr":164453,"subs":2307,"churn":0.02860858257477243,"joined":136,"arpu":71.28435197225835},"currency_field":null},"rows":[{"month":"2025-01","plan":"Starter","subscribers":900,"lost":17,"joined":44,"mrr":26100},{"month":"2025-01","plan":"Team","subscribers":420,"lost":13,"joined":26,"mrr":41580},{"month":"2025-01","plan":"Business","subscribers":95,"lost":3,"joined":6,"mrr":33155},{"month":"2025-02","plan":"Starter","subscribers":927,"lost":38,"joined":66,"mrr":26883},{"month":"2025-02","plan":"Team","subscribers":433,"lost":8,"joined":21,"mrr":42867},{"month":"2025-02","plan":"Business","subscribers":98,"lost":2,"joined":5,"mrr":34202},{"month":"2025-03","plan":"Starter","subscribers":954,"lost":32,"joined":61,"mrr":27666},{"month":"2025-03","plan":"Team","subscribers":445,"lost":14,"joined":27,"mrr":44055},{"month":"2025-03","plan":"Business","subscribers":101,"lost":4,"joined":7,"mrr":35249},{"month":"2025-04","plan":"Starter","subscribers":981,"lost":31,"joined":60,"mrr":28449},{"month":"2025-04","plan":"Team","subscribers":458,"lost":17,"joined":31,"mrr":45342},{"month":"2025-04","plan":"Business","subscribers":104,"lost":4,"joined":7,"mrr":36296},{"month":"2025-05","plan":"Starter","subscribers":1008,"lost":38,"joined":68,"mrr":29232},{"month":"2025-05","plan":"Team","subscribers":470,"lost":15,"joined":29,"mrr":46530},{"month":"2025-05","plan":"Business","subscribers":106,"lost":2,"joined":5,"mrr":36994},{"month":"2025-06","plan":"Starter","subscribers":1035,"lost":35,"joined":66,"mrr":30015},{"month":"2025-06","plan":"Team","subscribers":483,"lost":9,"joined":23,"mrr":47817},{"month":"2025-06","plan":"Business","subscribers":109,"lost":4,"joined":7,"mrr":38041},{"month":"2025-07","plan":"Starter","subscribers":1062,"lost":30,"joined":62,"mrr":30798},{"month":"2025-07","plan":"Team","subscribers":496,"lost":20,"joined":35,"mrr":49104},{"month":"2025-07","plan":"Business","subscribers":112,"lost":4,"joined":7,"mrr":39088},{"month":"2025-08","plan":"Starter","subscribers":1089,"lost":39,"joined":72,"mrr":31581},{"month":"2025-08","plan":"Team","subscribers":508,"lost":11,"joined":26,"mrr":50292},{"month":"2025-08","plan":"Business","subscribers":115,"lost":3,"joined":6,"mrr":40135},{"month":"2025-09","plan":"Starter","subscribers":1116,"lost":50,"joined":83,"mrr":32364},{"month":"2025-09","plan":"Team","subscribers":521,"lost":22,"joined":38,"mrr":51579},{"month":"2025-09","plan":"Business","subscribers":118,"lost":5,"joined":9,"mrr":41182},{"month":"2025-10","plan":"Starter","subscribers":1143,"lost":51,"joined":85,"mrr":33147},{"month":"2025-10","plan":"Team","subscribers":533,"lost":16,"joined":32,"mrr":52767},{"month":"2025-10","plan":"Business","subscribers":121,"lost":2,"joined":6,"mrr":42229},{"month":"2025-11","plan":"Starter","subscribers":1170,"lost":29,"joined":64,"mrr":33930},{"month":"2025-11","plan":"Team","subscribers":546,"lost":17,"joined":33,"mrr":54054},{"month":"2025-11","plan":"Business","subscribers":124,"lost":3,"joined":7,"mrr":43276},{"month":"2025-12","plan":"Starter","subscribers":1197,"lost":34,"joined":70,"mrr":34713},{"month":"2025-12","plan":"Team","subscribers":559,"lost":23,"joined":40,"mrr":55341},{"month":"2025-12","plan":"Business","subscribers":126,"lost":5,"joined":9,"mrr":43974},{"month":"2026-01","plan":"Starter","subscribers":1224,"lost":40,"joined":77,"mrr":35496},{"month":"2026-01","plan":"Team","subscribers":571,"lost":9,"joined":26,"mrr":56529},{"month":"2026-01","plan":"Business","subscribers":129,"lost":5,"joined":9,"mrr":45021},{"month":"2026-02","plan":"Starter","subscribers":1251,"lost":32,"joined":70,"mrr":36279},{"month":"2026-02","plan":"Team","subscribers":584,"lost":16,"joined":34,"mrr":57816},{"month":"2026-02","plan":"Business","subscribers":132,"lost":4,"joined":8,"mrr":46068},{"month":"2026-03","plan":"Starter","subscribers":1278,"lost":42,"joined":80,"mrr":37062},{"month":"2026-03","plan":"Team","subscribers":596,"lost":18,"joined":36,"mrr":59004},{"month":"2026-03","plan":"Business","subscribers":135,"lost":2,"joined":6,"mrr":47115},{"month":"2026-04","plan":"Starter","subscribers":1305,"lost":39,"joined":78,"mrr":37845},{"month":"2026-04","plan":"Team","subscribers":609,"lost":23,"joined":41,"mrr":60291},{"month":"2026-04","plan":"Business","subscribers":138,"lost":5,"joined":9,"mrr":48162},{"month":"2026-05","plan":"Starter","subscribers":1332,"lost":40,"joined":80,"mrr":38628},{"month":"2026-05","plan":"Team","subscribers":622,"lost":26,"joined":45,"mrr":61578},{"month":"2026-05","plan":"Business","subscribers":141,"lost":3,"joined":7,"mrr":49209},{"month":"2026-06","plan":"Starter","subscribers":1359,"lost":38,"joined":79,"mrr":39411},{"month":"2026-06","plan":"Team","subscribers":634,"lost":27,"joined":46,"mrr":62766},{"month":"2026-06","plan":"Business","subscribers":143,"lost":4,"joined":8,"mrr":49907},{"month":"2026-07","plan":"Starter","subscribers":1386,"lost":42,"joined":84,"mrr":40194},{"month":"2026-07","plan":"Team","subscribers":647,"lost":10,"joined":29,"mrr":64053},{"month":"2026-07","plan":"Business","subscribers":146,"lost":3,"joined":7,"mrr":50954},{"month":"2026-08","plan":"Starter","subscribers":1413,"lost":27,"joined":69,"mrr":40977},{"month":"2026-08","plan":"Team","subscribers":659,"lost":11,"joined":31,"mrr":65241},{"month":"2026-08","plan":"Business","subscribers":149,"lost":5,"joined":9,"mrr":52001},{"month":"2026-09","plan":"Starter","subscribers":1440,"lost":60,"joined":103,"mrr":41760},{"month":"2026-09","plan":"Team","subscribers":672,"lost":12,"joined":32,"mrr":66528},{"month":"2026-09","plan":"Business","subscribers":152,"lost":5,"joined":10,"mrr":53048},{"month":"2026-10","plan":"Starter","subscribers":1467,"lost":43,"joined":87,"mrr":42543},{"month":"2026-10","plan":"Team","subscribers":685,"lost":20,"joined":41,"mrr":67815},{"month":"2026-10","plan":"Business","subscribers":155,"lost":3,"joined":8,"mrr":54095},{"month":"2026-11","plan":"Starter","subscribers":1494,"lost":62,"joined":107,"mrr":43326},{"month":"2026-11","plan":"Team","subscribers":697,"lost":24,"joined":45,"mrr":69003},{"month":"2026-11","plan":"Business","subscribers":158,"lost":5,"joined":10,"mrr":55142}],"brand":{"company":"Harbour Foods","locale":"en-US","currency":"USD","theme":"auto"}}</script>
 <script>
 /*
 * Licensed to the Apache Software Foundation (ASF) under one
@@ -158,7 +163,7 @@ const Metrics = (() => {
   const isNumber = v => typeof v === "number" && Number.isFinite(v);
 
   const applyFilters = (rows, selected) =>
-    rows.filter(row => Object.entries(selected).every(([field, wanted]) => row[field] === wanted));
+    rows.filter(row => Object.entries(selected).every(([field, wanted]) => [].concat(wanted).includes(row[field] ?? null)));
 
   function add(rows, field) {
     const found = rows.map(r => r[field]).filter(isNumber);
@@ -185,7 +190,7 @@ const Metrics = (() => {
     const direction = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
     const good = metric.good || "neutral";
     const tone = direction === "flat" || good === "neutral" ? "neutral" : direction === good ? "good" : "bad";
-    return { text, direction, tone };
+    return { text, direction, tone, amount: rounded || 0 };
   }
 
   /* Lakh and crore suit rupees and taka, not dollars or euros shown to the same reader. */
@@ -208,15 +213,16 @@ const Metrics = (() => {
 
   /* Dates and numbers in order; anything else (such as Jan, Feb) as it comes in the data. */
   function groups(rows, field) {
-    const found = [...new Set(rows.map(r => r[field] ?? null))];
-    if (found.every(isNumber)) return found.sort((a, b) => a - b);
-    if (found.every(v => /^\d{4}(-|$)/.test(v))) return found.sort();
-    return found;
+    const all = [...new Set(rows.map(r => r[field] ?? null))];
+    const found = all.filter(v => v !== null);
+    if (found.every(isNumber)) found.sort((a, b) => a - b);
+    else if (found.every(v => /^\d{4}(-|$)/.test(v))) found.sort();
+    return all.length > found.length ? [...found, null] : found;
   }
 
   function periods(spec, selected) {
     if (!spec.period) return null;
-    const { field, current, previous = [] } = spec.period;
+    const { field, current } = spec.period, previous = spec.period.previous || [];
     if (!(field in selected)) return { current, previous };
     const match = previous[current.indexOf(selected[field])];
     return { current: [selected[field]], previous: match === undefined ? [] : [match] };
@@ -262,7 +268,15 @@ if (typeof module !== "undefined") module.exports = Metrics;
   }
   const span = list => list.length > 1 ? `${label(list[0])} – ${label(list[list.length - 1])}` : label(list[0]);
   const show = (number, metric, compact) => M.format(number, metric, brand, compact);
-  const metricOf = key => spec.metrics[key];
+  const moneyField = spec.currency_field;
+  /* The symbol follows the data: the metric's own rows first, then the currency filter. */
+  function metricOf(key) {
+    const metric = spec.metrics[key];
+    if (metric.format !== "currency" || metric.currency || metric.type === "fixed" || !moneyField) return metric;
+    const own = metric.where ? M.applyFilters(rows, metric.where) : rows;
+    const found = M.groups(moneyField in selected ? M.applyFilters(own, { [moneyField]: selected[moneyField] }) : own, moneyField);
+    return found.length === 1 && /^[A-Z]{3}$/.test(found[0]) ? { ...metric, currency: found[0] } : metric;
+  }
   const namesOf = block => block.metrics || [block.metric];
 
   /* ---------- rows for the current choices ---------- */
@@ -298,11 +312,11 @@ if (typeof module !== "undefined") module.exports = Metrics;
   function kpis(block) {
     const box = el("div", { class: "kpis full" });
     /* Even rows, so no card is left on its own. */
-    const count = block.metrics.length;
+    const count = namesOf(block).length;
     box.style.setProperty("--columns", count <= 5 ? count : [4, 3, 5].find(n => count % n === 0) || 4);
     redraws.push(() => {
       const v = view();
-      box.replaceChildren(...block.metrics.map(key => {
+      box.replaceChildren(...namesOf(block).map(key => {
         const metric = metricOf(key);
         const fixed = metric.type === "fixed";
         const now = M.value(metric, v.current);
@@ -354,7 +368,7 @@ if (typeof module !== "undefined") module.exports = Metrics;
       const rest = M.groups(rows, block.split).length > parts.length;
       const cell = (k, test) => M.value(metric, over(data, by, k).filter(r => test(r[block.split] ?? null)));
       const sets = parts.map(p => ({ name: label(p), metric, values: keys.map(k => cell(k, x => x === p)) }));
-      if (rest) sets.push({ name: "Other", metric, quiet: true, values: keys.map(k => cell(k, x => !parts.includes(x))) });
+      if (rest) sets.push({ name: parts.includes("Other") ? "All others" : "Other", metric, quiet: true, values: keys.map(k => cell(k, x => !parts.includes(x))) });
       return { scope, keys, metric, sets };
     }
     if (block.type === "bar" && !overTime) {
@@ -391,7 +405,7 @@ if (typeof module !== "undefined") module.exports = Metrics;
     const tag = { color: text, fontFamily: font, fontSize: 12, formatter: p => show(p.value, s.metric, true) };
     return {
       animation: !still, animationDuration: 500, animationDurationUpdate: 250, textStyle: { fontFamily: font },
-      grid: { left: 4, right: flat ? 64 : block.type === "line" ? 56 : 12, top: many ? 40 : 20, bottom: 4, containLabel: true },
+      grid: { left: 4, right: flat ? 64 : block.type === "line" ? 76 : 12, top: many ? 40 : 20, bottom: 4, containLabel: true },
       legend: { show: many, type: "scroll", top: 0, left: 0, itemWidth: 12, itemHeight: 8, icon: "roundRect", textStyle: { color: text, fontFamily: font, fontSize: 12 }, pageTextStyle: { color: muted }, pageIconColor: text },
       tooltip: {
         trigger: "axis", renderMode: "richText", confine: true, axisPointer: { type: block.type === "line" ? "line" : "shadow", lineStyle: { color: muted }, shadowStyle: { color: "rgba(128,128,128,.12)" } },
@@ -445,6 +459,13 @@ if (typeof module !== "undefined") module.exports = Metrics;
     const card = el("figure", { class: `card ${block.width === "full" ? "full" : ""}` }, el("h3", {}, block.title), scope, plot, empty,
       isCustom ? null : el("details", {}, el("summary", {}, "Show data"), more));
     let instance;
+    const fail = problem => {
+      console.error(block.title, problem);
+      if (instance) { instance.dispose(); instance = null; }
+      plot.hidden = true;
+      empty.hidden = false;
+      empty.textContent = "This chart could not be drawn. Check its settings.";
+    };
     const draw = () => {
       if (isCustom) {
         scope.textContent = [block.note, Object.keys(selected).length ? "Not filtered" : null].filter(Boolean).join(" · ");
@@ -469,7 +490,7 @@ if (typeof module !== "undefined") module.exports = Metrics;
       instance.resize();
       instance.setOption(look(block, s, labels), true);
     };
-    redraws.push(draw);
+    redraws.push(() => { try { draw(); } catch (problem) { fail(problem); } });
     charts.push(() => instance && !plot.hidden && instance.resize());
     new ResizeObserver(() => instance && !plot.hidden && instance.resize()).observe(card);
     return card;
@@ -492,14 +513,27 @@ if (typeof module !== "undefined") module.exports = Metrics;
     const draw = () => {
       const v = view();
       const data = block.by.includes(periodField) ? v.p && periodField in selected ? v.current : v.all : v.current;
-      const found = new Map();
-      for (const row of data) {
-        const key = JSON.stringify(block.by.map(f => row[f] ?? null));
-        found.has(key) ? found.get(key).push(row) : found.set(key, [row]);
-      }
-      let lines = [...found].map(([key, own]) => ({ keys: JSON.parse(key), values: names.map(n => M.value(metricOf(n), own)) }));
+      const group = list => {
+        const found = new Map();
+        for (const row of list) {
+          const key = JSON.stringify(block.by.map(f => row[f] ?? null));
+          found.has(key) ? found.get(key).push(row) : found.set(key, [row]);
+        }
+        return found;
+      };
+      const before = block.change ? group(v.previous) : new Map();
+      /* One cell per metric, plus one for its change if asked for: {sort, text, tone} */
+      const cells = (own, old) => names.flatMap(n => {
+        const metric = metricOf(n), now = M.value(metric, own);
+        const cell = { sort: now, text: show(now, metric) };
+        if (!block.change) return [cell];
+        const c = M.change(now, M.value(metric, old || []), metric, brand.locale);
+        return [cell, c ? { sort: c.amount, text: { up: "▲ ", down: "▼ ", flat: "" }[c.direction] + c.text, tone: c.tone } : { sort: null, text: "–" }];
+      });
+      const draws = list => list.map(c => el("td", { class: `number ${c.tone || ""}` }, c.text));
+      const lines = [...group(data)].map(([key, own]) => ({ keys: JSON.parse(key), values: cells(own, before.get(key)) }));
       if (sort) {
-        const at = l => sort.column < block.by.length ? l.keys[sort.column] : l.values[sort.column - block.by.length];
+        const at = l => sort.column < block.by.length ? l.keys[sort.column] : l.values[sort.column - block.by.length].sort;
         lines.sort((a, b) => {
           const x = at(a), y = at(b);
           if (x === null || y === null) return (x === null) - (y === null);
@@ -509,7 +543,7 @@ if (typeof module !== "undefined") module.exports = Metrics;
       scope.textContent = [v.p && !block.by.includes(periodField) ? spec.period.current_label && !(periodField in selected) ? spec.period.current_label : span(v.p.current) : null, block.note,
         lines.length > LIMIT ? `First ${LIMIT} of ${lines.length} rows` : null].filter(Boolean).join(" · ");
       if (!lines.length) { box.replaceChildren(el("p", { class: "empty" }, EMPTY)); return; }
-      const titles = block.by.map(heading).concat(names.map(n => metricOf(n).label));
+      const titles = block.by.map(heading).concat(names.flatMap(n => block.change ? [metricOf(n).label, "Change"] : [metricOf(n).label]));
       const head = titles.map((title, i) => {
         const active = sort && sort.column === i;
         const button = el("button", {
@@ -523,8 +557,8 @@ if (typeof module !== "undefined") module.exports = Metrics;
         return el("th", { scope: "col", class: i >= block.by.length ? "number" : "", "aria-sort": active ? sort.way > 0 ? "ascending" : "descending" : null }, button);
       });
       box.replaceChildren(el("table", { class: "detail" }, el("thead", {}, el("tr", {}, ...head)),
-        el("tbody", {}, ...lines.slice(0, LIMIT).map(l => el("tr", {}, ...l.keys.map(k => el("td", {}, label(k))), ...l.values.map((x, i) => el("td", { class: "number" }, show(x, metricOf(names[i]))))))),
-        lines.length > 1 ? el("tfoot", {}, el("tr", {}, el("td", { colspan: block.by.length }, "Total"), ...names.map(n => el("td", { class: "number" }, show(M.value(metricOf(n), data), metricOf(n)))))) : null));
+        el("tbody", {}, ...lines.slice(0, LIMIT).map(l => el("tr", {}, ...l.keys.map(k => el("td", {}, label(k))), ...draws(l.values)))),
+        lines.length > 1 ? el("tfoot", {}, el("tr", {}, el("td", { colspan: block.by.length }, "Total"), ...draws(cells(data, v.previous)))) : null));
       if (focus !== null) { box.querySelectorAll("th button")[focus].focus(); focus = null; }
     };
     redraws.push(draw);
@@ -532,7 +566,11 @@ if (typeof module !== "undefined") module.exports = Metrics;
   }
 
   /* ---------- page ---------- */
-  const redraw = () => redraws.forEach(draw => draw());
+  const redraw = () => {
+    const chosen = filters.filter(f => f.field in selected).map(f => `${f.label || heading(f.field)}: ${label(selected[f.field])}`);
+    $("active").textContent = chosen.length ? `Filtered by ${chosen.join(", ")}` : "";
+    redraws.forEach(draw => draw());
+  };
 
   function buildFilters() {
     if (!filters.length) return;

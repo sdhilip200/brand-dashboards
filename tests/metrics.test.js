@@ -37,11 +37,11 @@ test("no change is shown without a usable previous value", () => {
 });
 
 test("change shows direction and whether it is good", () => {
-  assert.deepEqual(M.change(110, 100, revenue, "en-US"), { text: "+10.0%", direction: "up", tone: "good" });
-  assert.deepEqual(M.change(90, 100, { ...revenue, good: "down" }, "en-US"), { text: "-10.0%", direction: "down", tone: "good" });
-  assert.deepEqual(M.change(90, 100, revenue, "en-US"), { text: "-10.0%", direction: "down", tone: "bad" });
+  assert.deepEqual(M.change(110, 100, revenue, "en-US"), { text: "+10.0%", direction: "up", tone: "good", amount: 10 });
+  assert.deepEqual(M.change(90, 100, { ...revenue, good: "down" }, "en-US"), { text: "-10.0%", direction: "down", tone: "good", amount: -10 });
+  assert.deepEqual(M.change(90, 100, revenue, "en-US"), { text: "-10.0%", direction: "down", tone: "bad", amount: -10 });
   assert.equal(M.change(90, 100, { ...revenue, good: "neutral" }, "en-US").tone, "neutral");
-  assert.deepEqual(M.change(100.001, 100, revenue, "en-US"), { text: "0.0%", direction: "flat", tone: "neutral" });
+  assert.deepEqual(M.change(100.001, 100, revenue, "en-US"), { text: "0.0%", direction: "flat", tone: "neutral", amount: 0 });
 });
 
 test("percentages change in percentage points, other ratios in percent", () => {
@@ -88,4 +88,21 @@ test("lakh and crore are for South Asian currencies only", () => {
   const euro = { ...revenue, currency: "EUR" };
   assert.equal(M.format(167471, euro, brand("en-IN", "INR"), true), "€167.47K");
   assert.equal(M.format(167471, euro, brand("en-IN", "INR")), "€167,471");
+});
+
+test("a blank matches a row where the column is missing", () => {
+  assert.equal(M.applyFilters([{ a: 1 }], { region: null }).length, 1);
+});
+
+test("where takes a list", () => {
+  const rows = [{ revenue: 1, r: "N" }, { revenue: 2, r: "S" }, { revenue: 4, r: "E" }];
+  assert.equal(M.value({ ...revenue, where: { r: ["N", "S"] } }, rows), 3);
+});
+
+test("blanks go last and dates stay in order", () => {
+  assert.deepEqual(M.groups([{ m: "2026-11" }, { m: "2026-09" }, { m: null }, { m: "2026-10" }], "m"), ["2026-09", "2026-10", "2026-11", null]);
+});
+
+test("a missing previous period is allowed", () => {
+  assert.deepEqual(M.periods({ period: { field: "m", current: ["a"], previous: null } }, {}), { current: ["a"], previous: [] });
 });

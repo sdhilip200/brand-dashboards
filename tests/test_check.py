@@ -68,6 +68,7 @@ def test_different_currencies_are_never_added(spec, rows):
     assert "INR" in message and "USD" in message
     del spec["controls"]
     spec["metrics"]["revenue"].update(where={"currency": "INR"}, currency="INR")
+    spec["metrics"]["margin"].update(where={"currency": "INR"})
     assert errors(spec, rows) == ""
 
 

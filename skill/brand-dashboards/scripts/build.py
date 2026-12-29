@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from check import check_brand, check_spec, used_fields
+from check import check_brand, check_spec, currency_field, used_fields
 from colors import palette
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -40,10 +40,13 @@ def _variables(colours):
 def build(spec, rows, brand, brand_dir):
     """Return the finished page. Check the inputs first."""
     colours = palette(brand["accent"], brand.get("accent2"))
+    spec = {**spec, "currency_field": currency_field(spec, rows)}
     keep = used_fields(spec)
     rows = [{k: v for k, v in row.items() if k in keep} for row in rows]
     font = brand["font"]
-    face, family = "", font["family"]
+    generic = ("system-ui", "sans-serif", "serif", "monospace", "ui-sans-serif", "ui-serif", "ui-monospace", "ui-rounded")
+    names = [n.strip() for n in font["family"].split(",") if n.strip()]
+    face, family = "", ",".join(n if n in generic else f"'{n}'" for n in names)
     if font.get("file"):
         face = f"@font-face{{font-family:'Brand';src:url({_data_uri(Path(brand_dir) / font['file'])});font-weight:100 900}}"
         family = f"'Brand',{family}"
@@ -66,9 +69,13 @@ def build(spec, rows, brand, brand_dir):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m[1]], page)
 
 
+def _no_nan(name):
+    raise ValueError(f"it contains {name}. Use null for missing values.")
+
+
 def load(path):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"), parse_constant=_no_nan)
     except OSError as problem:
         raise SystemExit(f"Could not read {path}: {problem.strerror}")
     except ValueError as problem:
@@ -91,9 +98,10 @@ def main(argv=None):
     if errors:
         stop("brand.json", errors)
     spec, rows = load(args.spec), load(args.data)
-    errors, advice = check_spec(spec, rows)
+    errors, advice = check_spec(spec, rows, brand["currency"])
     if errors:
         stop(f"{args.spec} or {args.data}", errors)
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(build(spec, rows, brand, args.brand), encoding="utf-8")
     print(f"Built {args.out}")
     controls = spec.get("controls") or {}

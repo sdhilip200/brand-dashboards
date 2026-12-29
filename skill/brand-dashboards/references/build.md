@@ -44,9 +44,13 @@ Columns the spec does not use are left out of the finished file.
 - `title`, `as_of` and `source` are required. Dates are `YYYY-MM-DD`.
 - `sample_data: true` adds a "made up" label. Always use it for invented data.
 - `period`: `current` drives KPIs and most charts; `previous` drives the change. List every value, for example 11 months
-  each. Put both lists in the same order, so January lines up with January. Optional `current_label` and
-  `previous_label`, such as "Jan – Nov 2026". Leave `period` out if the data has no dates.
-- `controls`: totals from the separate query, over the current period, before any filter.
+  each. Put both lists in the same order and length, so January lines up with January. Write values exactly as in the data:
+  `2026` and `"2026"` are different. Optional `current_label` and `previous_label`, such as "Jan to Nov 2026". Leave
+  `period` out if the data has no dates.
+- `controls`: separately worked out totals for the current period, before any filter. `controls_previous`: the same for the
+  previous period. Without it, last year's numbers are unchecked.
+- `currency_field`: only if the currency column is not found by itself. Columns named like `currency` or `ccy`, or holding
+  only currency codes, are found.
 
 **Metrics.** Any number.
 
@@ -54,16 +58,21 @@ Columns the spec does not use are left out of the finished file.
 |---|---|
 | `type` | `sum` adds `field`. `ratio` adds `num` and `den`, then divides. `fixed` shows `value` and ignores filters |
 | `format` | `currency`, `number` or `percent`. Percent values are fractions: 0.3 is 30% |
-| `currency` | Any currency code. Default is the brand's |
+| `currency` | Any currency code. Leave it out if the data has a currency column: the symbol follows the data. Otherwise the default is the brand's |
 | `good` | `up`, `down` (costs, churn, late deliveries) or `neutral`. Ask if unsure |
-| `where` | Count only matching rows, such as `{"currency": "INR"}` |
+| `where` | Count only matching rows, such as `{"currency": "INR"}` or `{"region": ["North", "South"]}` |
 | `decimals` | Only when the usual number of decimals is wrong |
 | `definition` | Shown at the bottom of the page. Always write one |
 
 **Filters.** Each has a `field` and `label`. Optional `default`. `"all": false` removes the "All" choice and needs a
 default; use this for a currency filter when the data has several.
 
-**Blocks.** Any number, in any order. `width` is `half` (default) or `full`. Optional `note` adds a line under the title.
+**Sections.** Each has `blocks`, and optionally a `heading` and a `note`. A one or two sentence summary in the first
+section's `note` helps busy readers. Notes and the subtitle do not change with filters, so write them to stay true: "Across
+all regions, revenue grew 9.2%".
+
+**Blocks.** Any number, in any order. `width` is `half` (`full` for tables) unless you set it. Optional `note` adds a line
+under the title.
 
 | `type` | Answers | Needs |
 |---|---|---|
@@ -71,13 +80,18 @@ default; use this for a currency filter when the data has several.
 | `line` | How is it changing? | `title`, `metric` or `metrics`, `by`; optional `split` for one line per group |
 | `bar` | Which is biggest? | `title`, `metric`, `by`; optional `top` (default 15, the rest become "Other") |
 | `compare` | Are we ahead of last period? | `title`, `metric`, `by` |
-| `compare` | Are we ahead of plan? | `title`, `metrics` (actual first, then plan), `by` |
+| `compare` | Are we ahead of plan? | `title`, `metrics` (actual first, then plan), `by`. Use `line` for plan by month |
 | `stacked` | What is it made of? | `title`, `metric` (a sum), `by`, `split`; beyond six groups the smallest become "Other" |
-| `table` | What is behind it? | `title`, `by` (a list), `metrics` |
-| `custom` | Anything else: funnel, map, scatter, gauge | `title`, `option` |
+| `table` | What is behind it? | `title`, `by` (a list), `metrics`; optional `"change": true` adds the change from the previous period. Long tables scroll, up to 500 rows |
+| `custom` | Anything else: funnel, scatter, gauge, sankey | `title`, `option` |
 
-`custom` takes an Apache ECharts option as plain JSON, without functions, HTML, links or colours. Brand colours and fonts are
-added for you. It does not react to filters, so prefer the other types.
+**Which dates a block shows.** KPIs, and charts and tables by something other than the period, show the `current` period.
+Charts by the period column show every period in the data, with one exception: `compare` with one `metric` puts each current
+month next to the matching previous month. That is the year-on-year view. Leave months out of `data.json` if they should not
+appear on trend lines, but keep them in order without gaps.
+
+`custom` takes an Apache ECharts option as plain JSON, without functions, HTML, links or colours. Maps and word clouds are
+not available. Brand colours and fonts are added for you. It does not react to filters, so prefer the other types.
 
 ## Suggestions worth making
 

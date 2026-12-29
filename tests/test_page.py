@@ -166,3 +166,70 @@ def test_kpi_rows_are_even(show, full, rows, count, rows_expected):
     tops = show(full, rows).evaluate("[...document.querySelectorAll('.kpi')].map(k => Math.round(k.getBoundingClientRect().top))")
     assert len(set(tops)) == rows_expected
     assert len({tops.count(t) for t in tops}) == 1
+
+
+def test_previous_period_can_be_null(show, full, rows):
+    full["period"]["previous"] = None
+    full["sections"][0]["blocks"] = [b for b in full["sections"][0]["blocks"] if b["type"] != "compare"]
+    page = show(full, rows)
+    assert page.locator(".kpi-value").first.inner_text() == "$99"
+    assert "vs" not in page.locator(".kpi").first.inner_text()
+
+
+def test_single_kpi_can_use_metric(show, full, rows):
+    full["sections"][0]["blocks"][0] = {"type": "kpis", "metric": "revenue"}
+    assert show(full, rows).locator(".kpi").count() == 1
+
+
+def test_symbol_follows_the_data_and_the_currency_filter(show, full, rows):
+    del full["controls"]
+    more = [{**r, "currency": "INR"} for r in rows]
+    for row in rows:
+        row["currency"] = "EUR"
+    page = show(full, rows)
+    assert page.locator(".kpi-value").first.inner_text() == "€99"
+    full["filters"].append({"field": "currency", "label": "Currency", "default": "INR", "all": False})
+    page = show(full, rows + more)
+    assert page.locator(".kpi-value").first.inner_text() == "₹99"
+    page.get_by_label("Currency").select_option(label="EUR")
+    assert page.locator(".kpi-value").first.inner_text() == "€99"
+    assert "€" in page.locator("table.detail tbody").inner_text()
+
+
+def test_one_broken_chart_does_not_hide_the_rest(show, full, rows):
+    full["sections"][0]["blocks"].insert(1, {"type": "custom", "title": "Broken", "option": {
+        "series": [{"type": "sankey", "data": [{"name": "a"}, {"name": "b"}],
+                    "links": [{"source": "a", "target": "b", "value": 1}, {"source": "b", "target": "a", "value": 1}]}]}})
+    page = show(full, rows)
+    assert page.locator("table.detail").count() == 1
+    assert page.get_by_text("This chart could not be drawn").is_visible()
+    page.problems.clear()
+
+
+def test_print_names_the_active_filters(show, full, rows):
+    del full["controls"]
+    full["filters"][0]["default"] = "North"
+    page = show(full, rows)
+    assert not page.locator("#active").is_visible()
+    page.emulate_media(media="print")
+    assert "Region: North" in page.locator("#active").inner_text()
+
+
+def test_table_can_show_change(show, full, rows):
+    full["sections"][0]["blocks"][-1]["change"] = True
+    page = show(full, rows)
+    head = page.locator("table.detail thead").inner_text()
+    assert head.count("Change") == 2
+    assert "▲ +20.0%" in page.locator("table.detail tbody tr").first.inner_text()
+    page.locator("table.detail").get_by_role("button", name="Change").first.click()
+    assert "North" in page.locator("table.detail tbody tr").first.inner_text()
+    assert "▲ +10.0%" in page.locator("table.detail tfoot").inner_text()
+
+
+@pytest.mark.parametrize("width", [390, 900])
+def test_long_unbroken_names_fit(show, full, rows, width):
+    full["title"] = "Quarterly" * 9
+    full["metrics"]["revenue"]["label"] = "Revenue" * 9
+    page = show(full, rows, width)
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    assert page.evaluate("[...document.querySelectorAll('.kpi')].every(k => k.scrollWidth <= k.clientWidth)")

@@ -101,7 +101,8 @@ def palette(accent, accent2):
         chosen = [main]
         if accent2:
             second = _readable(accent2, surface["card"], 3, darker) if _rgb(accent2) else None
-            if second != main:
+            normal, colour_blind = difference(main, second)
+            if normal >= 15 and colour_blind >= 6:  # Too alike to tell apart on a chart otherwise.
                 chosen.append(second)
         on = next(c for c in ("#ffffff", "#0b0b0b", "#000000") if contrast(c, main) >= 4.5)
         result[mode] = {**surface, "accent": main, "on_accent": on, "series": _series(chosen, SERIES[mode])}
