@@ -1,0 +1,10 @@
+{
+  "company": "Your brand",
+  "logo": "logo.svg",
+  "accent": "#3558D4",
+  "accent2": null,
+  "font": {"family": "system-ui", "file": null},
+  "locale": "en-US",
+  "currency": "USD",
+  "theme": "auto"
+}

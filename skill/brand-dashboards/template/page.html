@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>{{TITLE}} | {{COMPANY}}</title>
+<style>{{BRAND_CSS}}</style>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="bar">{{LOGO}}<button id="theme" class="theme" type="button" hidden></button></div>
+    <div class="head">
+      <div><h1>{{TITLE}}</h1><p id="subtitle" class="subtitle"></p></div>
+      <dl id="origin" class="origin"></dl>
+    </div>
+    <p id="sample" class="sample" hidden></p>
+    <form id="filters" class="filters" aria-label="Filters" hidden></form>
+  </header>
+  <main id="main"></main>
+  <footer id="footer"></footer>
+  <noscript>This dashboard needs JavaScript to show its charts.</noscript>
+</div>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>{{ECHARTS}}</script>
+<script>{{METRICS}}</script>
+<script>{{APP}}</script>
+</body>
+</html>
