@@ -33,6 +33,11 @@ const Metrics = (() => {
     return { text, direction, tone };
   }
 
+  /* Lakh and crore suit rupees and taka, not dollars or euros shown to the same reader. */
+  const LAKH = ["INR", "PKR", "BDT", "NPR", "LKR"];
+  const localeFor = (metric, brand) =>
+    metric.format === "currency" && /-IN\b/.test(brand.locale) && !LAKH.includes(metric.currency || brand.currency) ? "en-US" : brand.locale;
+
   function format(number, metric, brand, compact) {
     if (!isNumber(number)) return "–";
     const options = {};
@@ -43,7 +48,7 @@ const Metrics = (() => {
       Object.assign(options, { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 2 });
     else if (isNumber(metric.decimals))
       Object.assign(options, { minimumFractionDigits: metric.decimals, maximumFractionDigits: metric.decimals, trailingZeroDisplay: "auto" });
-    return new Intl.NumberFormat(brand.locale, options).format(number);
+    return new Intl.NumberFormat(localeFor(metric, brand), options).format(number);
   }
 
   /* Dates and numbers in order; anything else (such as Jan, Feb) as it comes in the data. */

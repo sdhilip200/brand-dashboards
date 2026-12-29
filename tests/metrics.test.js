@@ -83,3 +83,9 @@ test("choosing one period compares it with the matching previous one", () => {
   assert.deepEqual(M.periods(spec, { m: "2026-02" }), { current: ["2026-02"], previous: ["2025-02"] });
   assert.equal(M.periods({}, {}), null);
 });
+
+test("lakh and crore are for South Asian currencies only", () => {
+  const euro = { ...revenue, currency: "EUR" };
+  assert.equal(M.format(167471, euro, brand("en-IN", "INR"), true), "€167.47K");
+  assert.equal(M.format(167471, euro, brand("en-IN", "INR")), "€167,471");
+});

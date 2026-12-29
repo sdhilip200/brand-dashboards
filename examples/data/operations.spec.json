@@ -1,0 +1,140 @@
+{
+  "title": "Delivery operations",
+  "subtitle": "Volume, lateness and cost for all hubs, January to November 2026.",
+  "as_of": "2026-11-30",
+  "source": "deliveries.csv",
+  "sample_data": true,
+  "period": {
+    "field": "month",
+    "current": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11"
+    ],
+    "previous": [
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11"
+    ],
+    "current_label": "Jan – Nov 2026",
+    "previous_label": "Jan – Nov 2025"
+  },
+  "filters": [
+    {
+      "field": "hub",
+      "label": "Hub"
+    },
+    {
+      "field": "service",
+      "label": "Service"
+    }
+  ],
+  "metrics": {
+    "deliveries": {
+      "label": "Deliveries",
+      "type": "sum",
+      "field": "deliveries",
+      "format": "number",
+      "good": "up",
+      "definition": "Parcels delivered"
+    },
+    "late": {
+      "label": "Late deliveries",
+      "type": "ratio",
+      "num": "late",
+      "den": "deliveries",
+      "format": "percent",
+      "good": "down",
+      "definition": "Delivered after the promised time / all deliveries"
+    },
+    "cost": {
+      "label": "Delivery cost",
+      "type": "sum",
+      "field": "cost",
+      "format": "currency",
+      "currency": "INR",
+      "good": "down",
+      "definition": "Fuel, drivers and vehicles"
+    },
+    "unit": {
+      "label": "Cost per delivery",
+      "type": "ratio",
+      "num": "cost",
+      "den": "deliveries",
+      "format": "currency",
+      "currency": "INR",
+      "good": "down",
+      "definition": "Delivery cost / deliveries"
+    }
+  },
+  "sections": [
+    {
+      "blocks": [
+        {
+          "type": "kpis",
+          "metrics": [
+            "deliveries",
+            "late",
+            "cost",
+            "unit"
+          ]
+        },
+        {
+          "type": "line",
+          "title": "Late deliveries by month",
+          "metric": "late",
+          "by": "month",
+          "width": "full"
+        },
+        {
+          "type": "bar",
+          "title": "Deliveries by hub",
+          "metric": "deliveries",
+          "by": "hub"
+        },
+        {
+          "type": "bar",
+          "title": "Late deliveries by hub",
+          "metric": "late",
+          "by": "hub"
+        },
+        {
+          "type": "table",
+          "title": "Hub detail",
+          "by": [
+            "hub",
+            "service"
+          ],
+          "metrics": [
+            "deliveries",
+            "late",
+            "cost",
+            "unit"
+          ]
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "deliveries": 524294,
+    "late": 0.060332561501752834,
+    "cost": 54576016,
+    "unit": 104.09429823724857
+  }
+}

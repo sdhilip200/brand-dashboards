@@ -20,7 +20,11 @@ RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS 
 USD UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG""".split())
 UNSAFE_SVG = re.compile(r"<\s*script|\son\w+\s*=|javascript:|<\s*foreignObject|<!ENTITY|@import|"
                         r"(?:href|src)\s*=\s*[\"']?\s*(?!#|data:image/|[\"'])\S|url\(\s*[\"']?(?!#|data:image/)", re.I)
-UNSAFE_OPTION = re.compile(r"function\s*\(|=>|javascript:|https?:|//|<|image:", re.I)
+# Matched after removing spaces and control characters and turning \\ into /, as browsers do with addresses.
+UNSAFE_OPTION = re.compile(r"function\(|=>|javascript:|data:|https?:|//|<|image:", re.I)
+LINK_KEYS = {"link", "sublink"}
+SIGNATURES = {".png": (b"\x89PNG\r\n\x1a\n",), ".woff2": (b"wOF2",), ".woff": (b"wOFF",),
+              ".ttf": (b"\x00\x01\x00\x00", b"true"), ".otf": (b"OTTO",)}
 PERSONAL = re.compile(r"e-?mail|phone|mobile|passport|aadhaar|\bssn\b|\bpan\b|national_?id|tax_?id|birth|\bdob\b|"
                       r"address|first_?name|last_?name|full_?name|customer_?name|card_?number|iban", re.I)
 
@@ -40,6 +44,8 @@ def check_brand(brand, folder):
     errors = []
     if not isinstance(brand.get("company"), str) or not brand["company"].strip():
         errors.append("company: add the company name.")
+    elif re.search(r"[<>\x00-\x1f\x7f]", brand["company"]) or len(brand["company"]) > 120:
+        errors.append("company: use a plain name on one line, up to 120 characters, without < or >.")
     for key in ("accent", "accent2"):
         if key == "accent" or brand.get(key):
             try:
@@ -77,8 +83,13 @@ def _check_file(key, name, folder, types, limit):
         return [f"{key}: '{name}' must be one of {', '.join(types)}."]
     if not path.is_file():
         return [f"{key}: '{name}' was not found."]
+    if path.is_symlink() or path.resolve().parent != Path(folder).resolve():
+        return [f"{key}: '{name}' is a link to another file. Copy the real file into the brand folder."]
     if path.stat().st_size > limit:
         return [f"{key}: '{name}' is larger than {limit // 1000:,} KB."]
+    signatures = SIGNATURES.get(path.suffix.lower())
+    if signatures and not path.read_bytes().startswith(signatures):
+        return [f"{key}: '{name}' is not a real {path.suffix.lower()[1:].upper()} file."]
     return []
 
 
@@ -235,7 +246,7 @@ def _check_block(spec, block, where, columns):
     if kind == "custom":
         if not isinstance(block.get("option"), dict):
             errors.append(f"{where}: 'option' must be a JSON object.")
-        elif any(UNSAFE_OPTION.search(text) for text in _strings(block["option"])):
+        elif _unsafe_option(block["option"]):
             errors.append(f"{where}: remove code, HTML and links from 'option'.")
         return errors
     names = block["metrics"] if "metrics" in block else [block.get("metric")]
@@ -275,16 +286,15 @@ def _check_block(spec, block, where, columns):
     return errors
 
 
-def _strings(value):
+def _unsafe_option(value):
+    if isinstance(value, dict):
+        return any(str(k).lower() in LINK_KEYS and isinstance(v, str) or _unsafe_option(str(k)) or _unsafe_option(v)
+                   for k, v in value.items())
+    if isinstance(value, list):
+        return any(_unsafe_option(v) for v in value)
     if isinstance(value, str):
-        yield value
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            yield key
-            yield from _strings(item)
-    elif isinstance(value, list):
-        for item in value:
-            yield from _strings(item)
+        return bool(UNSAFE_OPTION.search(re.sub(r"[\x00-\x20\x7f\u00ad\u200b-\u200f\ufeff]", "", value).replace("\\", "/")))
+    return False
 
 
 def _check_numbers(spec, rows):

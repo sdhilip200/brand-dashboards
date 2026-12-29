@@ -1,0 +1,167 @@
+{
+  "title": "Sales performance",
+  "subtitle": "Revenue, margin and orders for all regions. December is not in yet.",
+  "as_of": "2026-11-30",
+  "source": "Made-up sales data",
+  "sample_data": true,
+  "period": {
+    "field": "month",
+    "current": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11"
+    ],
+    "previous": [
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11"
+    ],
+    "current_label": "Jan – Nov 2026",
+    "previous_label": "Jan – Nov 2025"
+  },
+  "filters": [
+    {
+      "field": "region",
+      "label": "Region"
+    },
+    {
+      "field": "product",
+      "label": "Product"
+    }
+  ],
+  "metrics": {
+    "revenue": {
+      "label": "Revenue",
+      "type": "sum",
+      "field": "revenue",
+      "format": "currency",
+      "good": "up",
+      "definition": "Invoiced sales, excluding tax"
+    },
+    "profit": {
+      "label": "Gross profit",
+      "type": "sum",
+      "field": "profit",
+      "format": "currency",
+      "good": "up",
+      "definition": "Revenue less cost of goods"
+    },
+    "margin": {
+      "label": "Gross margin",
+      "type": "ratio",
+      "num": "profit",
+      "den": "revenue",
+      "format": "percent",
+      "good": "up",
+      "definition": "Gross profit / revenue"
+    },
+    "aov": {
+      "label": "Average order",
+      "type": "ratio",
+      "num": "revenue",
+      "den": "orders",
+      "format": "currency",
+      "good": "up",
+      "definition": "Revenue / orders"
+    },
+    "plan": {
+      "label": "Plan",
+      "type": "sum",
+      "field": "plan",
+      "format": "currency",
+      "definition": "Approved 2026 budget"
+    }
+  },
+  "sections": [
+    {
+      "heading": "Are we growing?",
+      "blocks": [
+        {
+          "type": "kpis",
+          "metrics": [
+            "revenue",
+            "profit",
+            "margin",
+            "aov"
+          ]
+        },
+        {
+          "type": "compare",
+          "title": "Revenue by month, this year and last",
+          "metric": "revenue",
+          "by": "month",
+          "width": "full"
+        }
+      ]
+    },
+    {
+      "heading": "Where does it come from?",
+      "blocks": [
+        {
+          "type": "bar",
+          "title": "Revenue by region",
+          "metric": "revenue",
+          "by": "region"
+        },
+        {
+          "type": "compare",
+          "title": "Revenue and plan by product",
+          "metrics": [
+            "revenue",
+            "plan"
+          ],
+          "by": "product"
+        },
+        {
+          "type": "stacked",
+          "title": "Product mix by month",
+          "metric": "revenue",
+          "by": "month",
+          "split": "product"
+        },
+        {
+          "type": "line",
+          "title": "Gross margin by month",
+          "metric": "margin",
+          "by": "month"
+        },
+        {
+          "type": "table",
+          "title": "Region and product detail",
+          "by": [
+            "region",
+            "product"
+          ],
+          "metrics": [
+            "revenue",
+            "profit",
+            "margin"
+          ]
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "revenue": 10472427,
+    "profit": 2961088,
+    "margin": 0.28275088477580224,
+    "aov": 62.015829025209186,
+    "plan": 10069092
+  }
+}

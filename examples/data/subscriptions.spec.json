@@ -1,0 +1,134 @@
+{
+  "title": "Subscriptions",
+  "subtitle": "Recurring revenue and churn in November 2026, against October.",
+  "as_of": "2026-11-30",
+  "source": "Snowflake FINANCE.SUBSCRIPTIONS",
+  "sample_data": true,
+  "period": {
+    "field": "month",
+    "current": [
+      "2026-11"
+    ],
+    "previous": [
+      "2026-10"
+    ]
+  },
+  "filters": [
+    {
+      "field": "plan",
+      "label": "Plan"
+    }
+  ],
+  "metrics": {
+    "mrr": {
+      "label": "Monthly recurring revenue",
+      "type": "sum",
+      "field": "mrr",
+      "format": "currency",
+      "currency": "EUR",
+      "good": "up",
+      "definition": "Active subscribers x plan price"
+    },
+    "subs": {
+      "label": "Subscribers",
+      "type": "sum",
+      "field": "subscribers",
+      "format": "number",
+      "good": "up",
+      "definition": "Active at the start of the month"
+    },
+    "churn": {
+      "label": "Churn",
+      "type": "ratio",
+      "num": "lost",
+      "den": "subscribers",
+      "format": "percent",
+      "good": "down",
+      "definition": "Cancelled in the month / subscribers at the start"
+    },
+    "joined": {
+      "label": "New subscribers",
+      "type": "sum",
+      "field": "joined",
+      "format": "number",
+      "good": "up",
+      "definition": "First payment in the month"
+    },
+    "arpu": {
+      "label": "Revenue per subscriber",
+      "type": "ratio",
+      "num": "mrr",
+      "den": "subscribers",
+      "format": "currency",
+      "currency": "EUR",
+      "good": "up",
+      "definition": "Recurring revenue / subscribers"
+    },
+    "nps": {
+      "label": "Customer score",
+      "type": "fixed",
+      "value": 46,
+      "previous": 43,
+      "format": "number",
+      "good": "up",
+      "definition": "Net promoter score from the monthly survey"
+    }
+  },
+  "sections": [
+    {
+      "blocks": [
+        {
+          "type": "kpis",
+          "metrics": [
+            "mrr",
+            "subs",
+            "churn",
+            "joined",
+            "arpu",
+            "nps"
+          ]
+        },
+        {
+          "type": "line",
+          "title": "Recurring revenue by plan",
+          "metric": "mrr",
+          "by": "month",
+          "split": "plan",
+          "width": "full"
+        },
+        {
+          "type": "line",
+          "title": "Churn by month",
+          "metric": "churn",
+          "by": "month"
+        },
+        {
+          "type": "bar",
+          "title": "Subscribers by plan",
+          "metric": "subs",
+          "by": "plan"
+        },
+        {
+          "type": "table",
+          "title": "Plan detail",
+          "by": [
+            "plan"
+          ],
+          "metrics": [
+            "mrr",
+            "subs",
+            "churn",
+            "joined"
+          ]
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "mrr": 167471,
+    "subs": 2349,
+    "churn": 0.038739889314601955,
+    "joined": 162,
+    "arpu": 71.29459344401873
+  }
+}

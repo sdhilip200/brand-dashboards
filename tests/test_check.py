@@ -84,6 +84,13 @@ def test_currency_filter_that_is_always_on_is_allowed(spec, rows):
     {"series": [{"type": "bar", "symbol": "image://https://x.example/a.png"}]},
     {"title": {"link": "javascript:alert(1)"}},
     {"tooltip": {"formatter": "<img src=x onerror=alert(1)>"}},
+    {"title": {"text": "Hi", "link": "java\tscript:alert(1)"}},
+    {"title": {"text": "Hi", "sublink": "java\nscript:alert(1)"}},
+    {"title": {"text": "Hi", "link": "\\\\host\\share"}},
+    {"title": {"text": "Hi", "link": "page.html"}},
+    {"series": [{"type": "treemap", "data": [{"name": "a", "value": 1, "link": "x"}]}]},
+    {"series": [{"type": "bar", "symbol": "\\\\host\\a.png"}]},
+    {"series": [{"type": "bar", "symbol": "ima\tge:x"}]},
 ])
 def test_unsafe_custom_chart_fails(spec, rows, option):
     spec["sections"][0]["blocks"].append({"type": "custom", "title": "Mine", "option": option})
@@ -141,3 +148,19 @@ def test_unsafe_logo_fails(brand, tmp_path, bad):
 def test_bad_brand_values_are_named(brand, tmp_path, key, value):
     brand[key] = value
     assert key in " ".join(check_brand(brand, tmp_path)).lower()
+
+
+def test_linked_logo_is_refused(brand, tmp_path):
+    folder = tmp_path / "brand"
+    folder.mkdir()
+    (tmp_path / "private.png").write_bytes(b"\x89PNG\r\n\x1a\nsecret")
+    (folder / "logo.png").symlink_to(tmp_path / "private.png")
+    brand["logo"] = "logo.png"
+    assert "logo" in " ".join(check_brand(brand, folder))
+
+
+@pytest.mark.parametrize("key, name", [("logo", "logo.png"), ("font", "font.woff2")])
+def test_file_must_be_what_its_name_says(brand, tmp_path, key, name):
+    (tmp_path / name).write_text("PASSWORD=1")
+    brand[key] = name if key == "logo" else {"family": "Inter", "file": name}
+    assert key in " ".join(check_brand(brand, tmp_path))
