@@ -58,6 +58,8 @@ def build(spec, rows, brand, brand_dir):
             if brand.get("logo") else f'<span class="wordmark">{company}</span>')
     parts = {
         "LANG": html.escape(brand["locale"]), "TITLE": html.escape(spec["title"]), "COMPANY": company, "LOGO": logo,
+        "ABOUT": html.escape(f"{spec['title'][:200]}: a {brand['company'][:80]} dashboard with key figures, charts and tables. "
+                             "Choose filters to update every figure."),
         "BRAND_CSS": css, "STYLE": (TEMPLATE / "style.css").read_text(encoding="utf-8"),
         "DATA": _json({"spec": spec, "rows": rows, "brand": {k: brand.get(k) for k in
                                                           ("company", "locale", "currency", "theme")}}),

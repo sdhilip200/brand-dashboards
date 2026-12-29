@@ -233,3 +233,29 @@ def test_long_unbroken_names_fit(show, full, rows, width):
     page = show(full, rows, width)
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     assert page.evaluate("[...document.querySelectorAll('.kpi')].every(k => k.scrollWidth <= k.clientWidth)")
+
+
+@pytest.mark.parametrize("count", [4, 7, 10])
+def test_no_kpi_is_left_alone_beside_a_chat(show, full, rows, count):
+    full["sections"][0]["blocks"][0]["metrics"] = (["revenue", "margin", "buyers"] * 5)[:count]
+    tops = show(full, rows, 820).evaluate("[...document.querySelectorAll('.kpi')].map(k => Math.round(k.getBoundingClientRect().top))")
+    assert tops.count(tops[-1]) > 1
+
+
+def test_viewer_theme_is_followed_inside_an_artifact(show, full, rows, brand):
+    page = show(full, rows)
+    before = page.locator(".chart svg").first.inner_html()
+    page.evaluate("document.documentElement.dataset.theme = 'dark'")
+    page.wait_for_function("document.getElementById('theme').textContent === 'Light mode'")
+    assert page.locator(".chart svg").first.inner_html() != before
+    page.locator("#theme").click()
+    assert page.locator("html").get_attribute("data-theme") == "light"
+    brand["theme"] = "light"
+    page = show(full, rows)
+    page.evaluate("document.documentElement.dataset.theme = 'dark'")
+    page.wait_for_function("document.documentElement.dataset.theme === 'light'")
+
+
+def test_page_describes_itself_for_artifact_search(show, full, rows):
+    text = show(full, rows).locator("meta[name='claude:search']").get_attribute("content")
+    assert full["title"] in text and "dashboard" in text and len(text) < 600

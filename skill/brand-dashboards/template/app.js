@@ -80,6 +80,7 @@
     /* Even rows, so no card is left on its own. */
     const count = namesOf(block).length;
     box.style.setProperty("--columns", count <= 5 ? count : [4, 3, 5].find(n => count % n === 0) || 4);
+    box.style.setProperty("--fewer", count <= 3 ? count : [3, 2, 4].find(n => count % n !== 1) || 3);
     redraws.push(() => {
       const v = view();
       box.replaceChildren(...namesOf(block).map(key => {
@@ -366,17 +367,25 @@
   function buildTheme() {
     const button = $("theme"), system = matchMedia("(prefers-color-scheme: dark)");
     let chosen = brand.theme === "auto" ? null : brand.theme;
+    let viewer = root.dataset.theme, shown;  // An artifact viewer may set the theme on the page, at any time.
     const apply = () => {
-      root.dataset.theme = chosen || (system.matches ? "dark" : "light");
+      root.dataset.theme = shown = chosen || viewer || (system.matches ? "dark" : "light");
       button.textContent = root.dataset.theme === "dark" ? "Light mode" : "Dark mode";
     };
     apply();
     button.hidden = brand.theme !== "auto";
     button.addEventListener("click", () => { chosen = root.dataset.theme === "dark" ? "light" : "dark"; apply(); redraw(); });
     system.addEventListener("change", () => { if (!chosen) { apply(); redraw(); } });
+    new MutationObserver(() => {
+      if (root.dataset.theme === shown) return;
+      viewer = root.dataset.theme;
+      if (brand.theme === "auto") chosen = null;
+      apply();
+      redraw();
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     let before;
-    addEventListener("beforeprint", () => { before = root.dataset.theme; root.dataset.theme = "light"; redraw(); charts.forEach(fit => fit()); });
-    addEventListener("afterprint", () => { root.dataset.theme = before; redraw(); });
+    addEventListener("beforeprint", () => { before = shown; root.dataset.theme = shown = "light"; redraw(); charts.forEach(fit => fit()); });
+    addEventListener("afterprint", () => { root.dataset.theme = shown = before; redraw(); });
   }
 
   function buildText() {

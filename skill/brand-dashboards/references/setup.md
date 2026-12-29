@@ -2,9 +2,9 @@
 
 Done once per company. The result is a ZIP the company installs, so nobody has to choose colours again.
 
-## 1. Ask, in one message
+## 1. Ask, and wait for the answers
 
-Only the first two are needed. Offer the default for the rest.
+Only the first two are needed. Offer the default for the rest. Never fill in a name, logo or colour from a file you found.
 
 | Ask for | Default |
 |---|---|
@@ -45,7 +45,7 @@ read; the line under the header keeps the exact colour. Tell the user if that ha
 
 ## 4. Show `out/sample.html` and wait for a yes
 
-It uses made-up numbers. Change the settings and run step 3 again until they are happy. Only then give them the ZIP.
+Show the page itself, as an artifact if you can. It uses made-up numbers. Change the settings and run step 3 again until they are happy. Only then give them the ZIP.
 
 ## 5. Explain how to install it
 

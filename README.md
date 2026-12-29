@@ -22,8 +22,10 @@ drift.
 
 1. Set up your brand once. Give a logo, a colour code, a font and a currency, look at a sample, and get your company's own
    skill as a ZIP.
-2. Your team installs the ZIP and asks for dashboards. The skill looks at the data, suggests KPIs and charts, and builds
-   one HTML file that opens offline.
+2. Your team installs the ZIP and asks for dashboards. The skill looks at the data, asks which KPIs and charts you want, with
+   suggestions, and then builds the page.
+3. In Claude, the dashboard opens as an artifact when the app allows it. It starts private, and you can share the link with
+   colleagues. You also get an HTML file that opens offline.
 
 You can use any number of KPIs, charts, tables and sections, in any order. The skill suggests good practice, and you decide.
 

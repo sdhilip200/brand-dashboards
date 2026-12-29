@@ -34,9 +34,19 @@ added together when the currency column had an unusual name, amounts could show 
 could include data files left in the skill's folder. The comparison was not repeated after these changes, but the three
 dashboards were rebuilt with the fixed version and their totals still match.
 
+## First try in the Claude desktop app
+
+A person installed the skill and asked for a sales dashboard without naming it. Claude chose the skill by itself and the main
+figures were right. It also built straight away, without asking about the brand, KPIs or visuals, and used a logo it found
+next to the CSV. The instructions now say to ask first and never to use a found logo without a yes.
+
+We then gave the same message to two fresh Claude Sonnet agents, with a logo file beside the CSV. Both stopped and asked
+about KPI cards, visuals and filters before building. The one without a brand also asked about the logo and colour. The one
+with a company brand did not. A sample dashboard was also created as a Claude artifact, and it displayed correctly.
+
 ## Not tested
 
-- Whether Claude picks the skill up by itself. These agents were told where it was.
-- The Claude app and ChatGPT.
-- Live BigQuery and Snowflake connections. The test used a CSV.
-- Other models, or prompts where the assistant asks its questions first.
+- ChatGPT.
+- Live BigQuery and Snowflake connections. The tests used a CSV.
+- Creating the artifact from start to finish in a fresh chat, and sharing it with a colleague.
+- Other models.
