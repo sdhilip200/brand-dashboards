@@ -1,5 +1,6 @@
 """Work out a full, readable light and dark palette from one or two brand colours."""
 import colorsys
+import itertools
 import re
 
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
@@ -38,8 +39,14 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
-def _oklab(value):
-    r, g, b = (_linear(c) for c in _rgb(value))
+# Simulated red-blind and green-blind vision (Machado et al., 2009), applied to linear RGB.
+COLOUR_BLIND = (
+    ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+)
+
+
+def _oklab(r, g, b):
     l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
     m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
     s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
@@ -48,8 +55,30 @@ def _oklab(value):
             0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
 
 
-def _distance(a, b):
-    return 100 * sum((x - y) ** 2 for x, y in zip(_oklab(a), _oklab(b))) ** 0.5
+def difference(a, b):
+    """How different two colours look: (normal vision, worst colour-blind case). OKLab distance x 100."""
+    def views(value):
+        rgb = [_linear(c) for c in _rgb(value)]
+        yield _oklab(*rgb)
+        for matrix in COLOUR_BLIND:
+            yield _oklab(*(min(max(sum(m * c for m, c in zip(row, rgb)), 0), 1) for row in matrix))
+    normal, *blind = (100 * sum((x - y) ** 2 for x, y in zip(p, q)) ** 0.5 for p, q in zip(views(a), views(b)))
+    return normal, min(blind)
+
+
+def _series(brand, candidates):
+    """Brand colours first, then the order of default colours whose neighbours are easiest to tell apart."""
+    colours = brand + [c for c in candidates if c not in brand]
+    pairs = {(a, b): difference(a, b) for a in colours for b in colours if a != b}
+
+    def score(rest):
+        order = brand[-1:] + list(rest)
+        neighbours = min(min(pairs[p][0] / 15, pairs[p][1] / 8, 1.3) for p in zip(order, order[1:]))
+        anywhere = min(pairs[p][0] / 10 for p in itertools.combinations(brand + list(rest), 2))
+        return min(neighbours, anywhere)
+
+    options = itertools.permutations(colours[len(brand):], 6 - len(brand))
+    return brand + list(max(options, key=score))
 
 
 def _readable(value, surface, minimum, darker):
@@ -74,10 +103,6 @@ def palette(accent, accent2):
             second = _readable(accent2, surface["card"], 3, darker) if _rgb(accent2) else None
             if second != main:
                 chosen.append(second)
-        for gap in (15, 8, 0):
-            for candidate in SERIES[mode]:
-                if len(chosen) < 6 and candidate not in chosen and all(_distance(candidate, c) >= gap for c in chosen):
-                    chosen.append(candidate)
         on = next(c for c in ("#ffffff", "#0b0b0b", "#000000") if contrast(c, main) >= 4.5)
-        result[mode] = {**surface, "accent": main, "on_accent": on, "series": chosen}
+        result[mode] = {**surface, "accent": main, "on_accent": on, "series": _series(chosen, SERIES[mode])}
     return result

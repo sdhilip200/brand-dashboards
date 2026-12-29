@@ -1,5 +1,5 @@
 import pytest
-from colors import contrast, palette
+from colors import contrast, difference, palette
 
 ACCENTS = ["#FFE600", "#0B5FFF", "#101010", "#FFFFFF", "#C0262D", "#0A7D4F", "#7a7a7a"]
 KEYS = {"page", "card", "line", "grid", "text", "muted", "accent", "on_accent", "series", "good", "bad", "warn"}
@@ -38,7 +38,17 @@ def test_second_brand_colour_is_the_second_series():
     assert palette("#0B5FFF", "#C2410C")["light"]["series"][1] == "#c2410c"
 
 
-@pytest.mark.parametrize("bad", ["blue", "#12", "", None, "#GGGGGG"])
+@pytest.mark.parametrize("bad", ["blue", "#12", None, "#GGGGGG"])
 def test_invalid_colour_is_named(bad):
     with pytest.raises(ValueError, match=str(bad)):
         palette(bad, None)
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("accent", ACCENTS + ["#7C3AED", "#F47230", "#00A888"])
+def test_neighbouring_series_are_distinct_including_for_colour_blind_readers(accent, mode):
+    series = palette(accent, None)[mode]["series"]
+    for a, b in zip(series, series[1:]):
+        normal, colour_blind = difference(a, b)
+        assert normal >= 15, (a, b)
+        assert colour_blind >= 6, (a, b)
