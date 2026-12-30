@@ -36,7 +36,7 @@ You need Python 3.9 or later wherever the assistant runs code. There is nothing 
 **Claude Code**
 
 ```bash
-git clone https://github.com/OWNER/brand-dashboards.git
+git clone https://github.com/sdhilip200/brand-dashboards.git
 cp -r brand-dashboards/skill/brand-dashboards ~/.claude/skills/
 ```
 
@@ -44,7 +44,13 @@ cp -r brand-dashboards/skill/brand-dashboards ~/.claude/skills/
 on, and on Team and Enterprise plans an admin may need to allow it. See
 [Claude's help page](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
-**ChatGPT:** upload the same ZIP under Skills. This depends on your plan and your admin's settings.
+**Codex:** copy the same folder to `~/.agents/skills/`, then type `$brand-dashboards` in Codex. We have not tested this yet.
+
+```bash
+cp -r brand-dashboards/skill/brand-dashboards ~/.agents/skills/
+```
+
+**ChatGPT:** upload the same ZIP under Skills. This depends on your plan and your admin's settings, and we have not tested it yet.
 
 Then ask: *"Set up our dashboard brand."*
 

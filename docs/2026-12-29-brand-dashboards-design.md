@@ -133,7 +133,7 @@ Only wrong or unsafe output blocks: totals that don't match, broken settings, un
 - Each dashboard is a snapshot. To refresh it, run it again.
 - Anyone with the file can see all the data in it. Filters are not access control.
 - ChatGPT skills are for eligible Business, Enterprise, Healthcare and Edu workspaces, subject to admin settings.
-- claude.ai custom skills need a paid plan with code execution on.
+- claude.ai custom skills need code execution turned on.
 
 ## Publishing
 

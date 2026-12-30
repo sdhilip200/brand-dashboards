@@ -46,7 +46,7 @@ with a company brand did not. A sample dashboard was also created as a Claude ar
 
 ## Not tested
 
-- ChatGPT.
+- ChatGPT and Codex.
 - Live BigQuery and Snowflake connections. The tests used a CSV.
 - Creating the artifact from start to finish in a fresh chat, and sharing it with a colleague.
 - Other models.
